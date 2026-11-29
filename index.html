@@ -571,7 +571,8 @@
                 /* ------------------------------------------------------------------
                    APPLICATION STATE PROPERTIES
                    ------------------------------------------------------------------ */
-                screen: 'menu',                    // Current screen: 'menu' (setup) or 'scoring' (live match)\n        isGameOver: false,           // Track if a leg/game has been won
+                screen: 'menu',                    // Current screen: 'menu' (setup) or 'scoring' (live match)
+                isGameOver: false,                 // Track if a leg/game has been won
                 gameMode: '501',                   // Selected game mode ('501', '301', 'Cricket', 'BowTie', 'Shanghai', etc.)
                 startingMode: 'Straight-in',       // X01 starting rule ('Straight-in' or 'Double-in')
                 matchType: 'Single Leg',           // Match structure type
@@ -1153,7 +1154,8 @@
                  */
                 hitShanghai(type) {
                     if (this.winMessage !== '') return;
-                    const p = this.players[this.activePlayer];
+                    const idx = this.activePlayer;
+                    const p = this.players[idx];
                     if (!p) return;
                     if (p.shanghaiEliminated) {
                         this.shanghaiMessage = `${p.name} is eliminated — press ENTER to continue`;
@@ -1172,21 +1174,29 @@
                     else if (type === 'triple') points = target * 3;
                     // miss → 0 points, dart still counted
 
-                    p.shanghaiScore = (p.shanghaiScore || 0) + points;
+                    const newHits = [...(p.shanghaiTurnHits || []), type];
+                    const newDarts = darts + 1;
+                    const newScore = (p.shanghaiScore || 0) + points;
+
+                    // Replace the player object in the array so Alpine detects the change
+                    this.players[idx] = {
+                        ...p,
+                        shanghaiScore: newScore,
+                        shanghaiTurnDarts: newDarts,
+                        shanghaiTurnHits: newHits
+                    };
+
                     if (points > 0) {
-                        this.triggerScoreFlash(this.activePlayer);
+                        this.triggerScoreFlash(idx);
                     }
-                    p.shanghaiTurnDarts = darts + 1;
-                    if (!p.shanghaiTurnHits) p.shanghaiTurnHits = [];
-                    p.shanghaiTurnHits.push(type);
 
                     // Check for Shanghai instant win: Single + Double + Triple all hit in one turn (any order).
-                    // Each scoring button may be hit more than once per turn (e.g. three Triples).
-                    const hits = p.shanghaiTurnHits;
-                    if (hits.includes('single') && hits.includes('double') && hits.includes('triple')) {
+                    if (newHits.includes('single') && newHits.includes('double') && newHits.includes('triple')) {
                         this.shanghaiMessage = '';
                         this.winMessage = `🎯 SHANGHAI! ${p.name} wins with a Single, Double & Triple on ${target}! Click New Match to start a new game.`;
                         this.isGameOver = true;
+                    } else if (newDarts >= 3) {
+                        this.shanghaiMessage = '3 darts thrown — press ENTER to submit or UNDO to correct';
                     }
                 },
 
