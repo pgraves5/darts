@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Dart Games">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.json">
     <title>Darts Games Scoreboard — Rules &amp; Game Guide</title>
     <style>
         :root {
@@ -137,6 +142,13 @@
             <li>Selecting <strong>UNDO</strong> clears any active warning or validation messages.</li>
         </ul>
 
+        <h3>Active Player Highlight (All Games)</h3>
+        <ul>
+            <li>The current player's name is displayed in <strong>YELLOW</strong> on their score card/score box so it is immediately obvious whose turn it is.</li>
+            <li>When <strong>ENTER</strong> is hit to submit the turn, the previous player's name returns to white and the next player's name turns yellow automatically.</li>
+            <li>Applies to all game modes: X01, Standard Cricket, 3-Way Cricket, BowTie, and Shanghai.</li>
+        </ul>
+
         <h2 id="x01-games">3. X01 Games (601, 501, 401, 301, 201, 101)</h2>
 
         <h3>Objective</h3>
@@ -221,6 +233,7 @@
             <li>Use the <strong>T</strong> (Triple), <strong>Target</strong> (Single), and <strong>D</strong> (Double) buttons in each target row to record hits.</li>
             <li><strong>UNDO</strong>: Reverts the last recorded hit and its associated points.</li>
             <li><strong>ENTER</strong>: Finalizes the 3-dart turn and passes the turn to the next player.</li>
+            <li>The <strong>Score for round</strong> input box (e.g. <code>T20 D19 18</code>) and its label are enlarged (<strong>2 sizes larger</strong>) for easy readability.</li>
             <li>The alert line reserves spacing (<code>&nbsp;</code>) so the UNDO and ENTER buttons remain large and never squish under the board.</li>
         </ul>
 
@@ -281,7 +294,7 @@
         <ul>
             <li><strong>Active Round Indicator</strong>: The current round is highlighted in red on the left-hand TARGETS list.</li>
             <li><strong>Target Quick-Add</strong>: Clicking buttons 20&ndash;15 or Bull in the left targets list automatically appends the target value to the round input.</li>
-            <li><strong>Score for Round Input</strong>: Enter scores as total points (e.g. <code>60</code>), space/comma separated hits (<code>20 20 18</code>), or multiplication expressions (<code>20*3</code>).</li>
+            <li><strong>Score for Round Input</strong>: The <strong>Score for round</strong> label and input text are enlarged (<strong>2 sizes larger</strong>) for easy readability. Enter scores as total points (e.g. <code>60</code>), space/comma separated hits (<code>20 20 18</code>), or multiplication expressions (<code>20*3</code>).</li>
             <li><strong>Numeric Keypad</strong>:
                 <ul>
                     <li>Standard 0&ndash;9 keypad with arithmetic operators (<code>+</code>, <code>×</code>).</li>
@@ -347,6 +360,77 @@
             Darts Games Scoreboard &mdash; Rules &amp; Game Guide. Companion to <code>index2.html</code>. Generate this page from <code>README.md</code>.
         </footer>
     </div>
+    <script>
+        (function () {
+            const ua = navigator.userAgent || '';
+            const isMobileOrIpad = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)
+                || ((navigator.platform === 'MacIntel' || /Macintosh/i.test(ua)) && navigator.maxTouchPoints > 1);
+            if (!isMobileOrIpad) return;
+
+            function isStandalone() {
+                return Boolean(
+                    window.navigator.standalone === true ||
+                    (window.matchMedia && (
+                        window.matchMedia('(display-mode: fullscreen)').matches ||
+                        window.matchMedia('(display-mode: standalone)').matches
+                    ))
+                );
+            }
+
+            function isFullscreen() {
+                return Boolean(
+                    document.fullscreenElement ||
+                    document.webkitFullscreenElement ||
+                    document.mozFullScreenElement ||
+                    document.msFullscreenElement
+                );
+            }
+
+            function canUseFullscreen() {
+                const el = document.documentElement;
+                return Boolean(
+                    el.requestFullscreen ||
+                    el.webkitRequestFullscreen ||
+                    el.mozRequestFullScreen ||
+                    el.msRequestFullscreen
+                );
+            }
+
+            function enterFullscreen() {
+                if (isFullscreen() || isStandalone()) return Promise.resolve(true);
+                const el = document.documentElement;
+                try {
+                    if (el.requestFullscreen) {
+                        let res;
+                        try {
+                            res = el.requestFullscreen({ navigationUI: 'hide' });
+                        } catch (optErr) {
+                            res = el.requestFullscreen();
+                        }
+                        return Promise.resolve(res).then(() => true).catch(() => false);
+                    }
+                    const req = el.webkitRequestFullscreen
+                        || el.mozRequestFullScreen
+                        || el.msRequestFullscreen;
+                    if (req) {
+                        return Promise.resolve(req.call(el)).then(() => true).catch(() => false);
+                    }
+                } catch (e) {}
+                return Promise.resolve(false);
+            }
+
+            if (isStandalone()) return;
+
+            enterFullscreen();
+
+            function onGesture() {
+                if (isFullscreen() || isStandalone()) return;
+                enterFullscreen();
+            }
+            document.addEventListener('touchend', onGesture, { capture: true, passive: true });
+            document.addEventListener('click', onGesture, { capture: true, passive: true });
+        })();
+    </script>
 </body>
 </html>
 
