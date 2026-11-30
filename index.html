@@ -182,7 +182,7 @@
                             <!-- Player Name (scaled 20%): YELLOW for the active player, white for the next player after ENTER -->
                             <div :class="(isCricketGameMode() ? (isAndroidPhone() ? 'text-2xl' : 'text-3xl') : 'text-4xl') + ' font-bold uppercase tracking-wider truncate' + (activePlayer === index ? ' text-yellow-400' : ' text-white')" x-text="player.name"></div>
                             <!-- Current Score: Remaining points for X01, Cricket points for Cricket (scaled 20%) -->
-                            <div :class="(activePlayer === index ? 'font-black' : 'font-normal') + (isX01GameMode() ? ' text-6xl my-0.5' : (isCricketGameMode() ? (isAndroidPhone() ? ' text-4xl my-0.5' : ' text-[3.5rem] my-0.5') : ' text-[44px] my-1')) + (flashingPlayerIndex === index ? ' text-yellow-400 score-flash' : ' text-white')" x-text="isX01GameMode() ? player.score : player.cricketScore"></div>
+                            <div :class="(activePlayer === index ? 'font-black' : 'font-normal') + (isX01GameMode() ? ' text-6xl my-0.5' : (isCricketGameMode() ? (isAndroidPhone() ? ' text-4xl my-0.5' : ' text-[3.5rem] my-0.5') : ' text-[44px] my-1')) + (flashingPlayerIndexes.includes(index) ? ' text-yellow-400 score-flash' : ' text-white')" x-text="isX01GameMode() ? player.score : player.cricketScore"></div>
                             <!-- 3-Dart Running Average & Last Turn Score (X01 games only; scaled 20%) -->
                             <template x-if="isX01GameMode()">
                                 <div class="text-xs text-slate-300">Avg: <span class="font-bold" x-text="getPlayerAvg(index)"></span> <span class="mx-1 text-slate-500">|</span> Last: <span class="font-bold text-slate-100" x-text="getPlayerLastTurnScore(index)"></span></div>
@@ -271,7 +271,7 @@
                         <!-- Undo and Enter actions (scaled 20%) -->
                         <div class="grid grid-cols-2 gap-2.5">
                             <button @click="undo()" :class="isAndroidPhone() ? 'text-sm' : 'text-lg'" class="bg-yellow-600 hover:bg-yellow-500 font-bold py-3 rounded-xl transition-colors shadow">UNDO</button>
-                            <button @click="submitCricketTurn()" :disabled="winMessage !== ''" :class="isAndroidPhone() ? 'text-sm' : 'text-lg'" class="bg-green-600 hover:bg-green-500 font-bold py-3 rounded-xl transition-colors shadow">ENTER</button>
+                            <button @click="submitCricketTurn()" :disabled="isGameOver || winMessage !== ''" :class="isAndroidPhone() ? 'text-sm' : 'text-lg'" class="bg-green-600 hover:bg-green-500 font-bold py-3 rounded-xl transition-colors shadow disabled:opacity-40">ENTER</button>
                         </div>
                     </div>
                 </template>
@@ -297,7 +297,7 @@
                                 ]" :key="index">
                                     <button
                                         type="button"
-                                        :disabled="['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)"
+                                        :disabled="isGameOver || ['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)"
                                         @click="if (!['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)) addBowTieRoundTarget(target)"
                                         :class="[
                                             'block w-full whitespace-nowrap rounded-md border border-slate-600 px-2 py-2 font-black text-slate-100 hover:brightness-110 focus:outline-none active:scale-[0.98] bg-slate-700/90',
@@ -321,7 +321,7 @@
                                                     <div :class="'text-3xl font-bold uppercase tracking-wide truncate' + (activePlayer === player.index ? ' text-yellow-400' : ' text-white')" x-text="player.name"></div>
                                                     <div
                                                         class="mt-1 font-black tracking-tight leading-none whitespace-nowrap"
-                                                        :class="(activePlayer === player.index ? 'font-black ' : 'font-normal ') + (String(player.bowTieScore).length >= 4 ? 'text-3xl' : (String(player.bowTieScore).length === 3 ? 'text-4xl' : 'text-5xl')) + (flashingPlayerIndex === player.index ? ' text-yellow-400 score-flash' : ' text-white')"
+                                                        :class="(activePlayer === player.index ? 'font-black ' : 'font-normal ') + (String(player.bowTieScore).length >= 4 ? 'text-3xl' : (String(player.bowTieScore).length === 3 ? 'text-4xl' : 'text-5xl')) + (flashingPlayerIndexes.includes(player.index) ? ' text-yellow-400 score-flash' : ' text-white')"
                                                         x-text="player.bowTieScore"
                                                     ></div>
                                                 </div>
@@ -405,7 +405,7 @@
                                     <div :class="'text-2xl font-bold uppercase tracking-wide truncate' + (activePlayer === idx ? ' text-yellow-400' : ' text-white')" x-text="player.name"></div>
                                     <div
                                         class="mt-1 font-black tracking-tight leading-none whitespace-nowrap"
-                                        :class="player.shanghaiEliminated ? 'text-5xl text-red-400' : ((flashingPlayerIndex === idx ? 'text-yellow-400 score-flash ' : 'text-white ') + (String(player.shanghaiScore).length >= 4 ? 'text-4xl' : (String(player.shanghaiScore).length === 3 ? 'text-5xl' : 'text-6xl')))"
+                                        :class="player.shanghaiEliminated ? 'text-5xl text-red-400' : ((flashingPlayerIndexes.includes(idx) ? 'text-yellow-400 score-flash ' : 'text-white ') + (String(player.shanghaiScore).length >= 4 ? 'text-4xl' : (String(player.shanghaiScore).length === 3 ? 'text-5xl' : 'text-6xl')))"
                                         x-text="player.shanghaiEliminated ? 'OUT' : player.shanghaiScore"
                                     ></div>
                                 </div>
@@ -522,7 +522,7 @@
 
                                 <button @click="setScore(0)" :disabled="isGameOver" class="keypad-btn bg-yellow-600/80 hover:bg-yellow-500 text-3xl font-bold py-2.5 rounded-lg text-yellow-50 disabled:opacity-40">MISS</button>
                                 <button @click="bustTurn()" :disabled="isGameOver" class="keypad-btn bg-red-700/80 hover:bg-red-600 text-3xl font-bold py-2.5 rounded-lg text-red-50 disabled:opacity-40">BUST</button>
-                                <button @click="submitX01()" :disabled="winMessage !== ''" class="keypad-btn bg-green-600 hover:bg-green-500 font-bold py-2.5 rounded-lg text-3xl shadow transition-colors">ENTER</button>
+                                <button @click="submitX01()" :disabled="isGameOver || winMessage !== ''" class="keypad-btn bg-green-600 hover:bg-green-500 font-bold py-2.5 rounded-lg text-3xl shadow transition-colors disabled:opacity-40">ENTER</button>
                                 <div class="keypad-btn"></div>
 
                                 <!-- X01 Message Line - displays messages in row after ENTER, persists until another button is clicked -->
@@ -582,7 +582,7 @@
                 cricketTurnMarks: {},              // Targets hit by the active player during the current Cricket turn
                 cricketHitLimitMessage: '',        // Alert message for Cricket (closed target or 3-dart limit)
                 x01BustMessage: '',                // Alert message for X01 (Bust or max score 180)
-                flashingPlayerIndex: null,         // Index of player whose score is currently flashing
+                flashingPlayerIndexes: [],         // Indices of players whose scores are currently flashing yellow (turn score flashes stay until ENTER; winner/tie flashes last 3 seconds)
                 flashTimeoutId: null,              // Timeout handle for clearing score flash animation
                 // Shanghai state
                 shanghaiRoundIndex: 0,             // Current round index (0-9, representing targets 1-10)
@@ -875,10 +875,32 @@
                         clearTimeout(this.flashTimeoutId);
                         this.flashTimeoutId = null;
                     }
-                    this.flashingPlayerIndex = null;
-                    this.$nextTick(() => {
-                        this.flashingPlayerIndex = playerIndex;
-                    });
+                    this.flashingPlayerIndexes = [playerIndex];
+                },
+
+                /**
+                 * Flashes one or more player scores in yellow for a set duration (default 3 seconds),
+                 * then clears the highlight automatically. Used for winner / tied-game highlights.
+                 * @param {number[]} indexes - Player indices to flash
+                 * @param {number} durationMs - How long the flash stays visible (default 3000ms)
+                 */
+                flashScoreIndexes(indexes, durationMs = 3000) {
+                    if (this.flashTimeoutId) {
+                        clearTimeout(this.flashTimeoutId);
+                        this.flashTimeoutId = null;
+                    }
+                    this.flashingPlayerIndexes = Array.from(
+                        new Set((indexes || []).filter((i) => Number.isFinite(i) && i >= 0 && i < this.players.length))
+                    );
+                    this.flashTimeoutId = setTimeout(() => {
+                        this.flashingPlayerIndexes = [];
+                        this.flashTimeoutId = null;
+                    }, durationMs);
+                },
+
+                /** Flashes the winning player's score in yellow for 3 seconds */
+                flashWinner(playerIndex) {
+                    this.flashScoreIndexes([playerIndex], 3000);
                 },
 
                 /**
@@ -889,7 +911,7 @@
                         clearTimeout(this.flashTimeoutId);
                         this.flashTimeoutId = null;
                     }
-                    this.flashingPlayerIndex = null;
+                    this.flashingPlayerIndexes = [];
                 },
 
                 /* ------------------------------------------------------------------
@@ -1136,6 +1158,7 @@
                  */
                 hitShanghai(type) {
                     if (this.winMessage !== '') return;
+                    this.x01BustMessage = '';
                     const idx = this.activePlayer;
                     const p = this.players[idx];
                     if (!p) return;
@@ -1177,6 +1200,7 @@
                         this.shanghaiMessage = '';
                         this.winMessage = `🎯 SHANGHAI! ${p.name} wins with a Single, Double & Triple on ${target}! Click New Match to start a new game.`;
                         this.isGameOver = true;
+                        this.flashWinner(idx);  // Flash winner's score in yellow for 3 seconds
                     } else if (newDarts >= 3) {
                         this.shanghaiMessage = '3 darts thrown — press ENTER to submit or UNDO to correct';
                     }
@@ -1189,6 +1213,7 @@
                  */
                 submitShanghaiTurn() {
                     if (!this.isShanghaiGameMode()) return;
+                    this.x01BustMessage = '';
                     const p = this.players[this.activePlayer];
                     if (!p) return;
 
@@ -1236,6 +1261,7 @@
                                 if (!other.shanghaiEliminated) {
                                     this.winMessage = `${other.name} WINS! Opponent missed target 8. Click New Match to start a new game.`;
                                     this.isGameOver = true;
+                                    this.flashWinner(otherIdx);  // Flash winner's score in yellow for 3 seconds
                                     this.saveUndoStateSnapshot();
                                     return;
                                 }
@@ -1286,16 +1312,27 @@
                         if (this.shanghaiRoundIndex >= 10) {
                             const eligible = this.players.filter((pl) => !pl.shanghaiEliminated);
                             const pool = eligible.length > 0 ? eligible : this.players;
-                            const winner = pool.reduce((best, pl) =>
-                                (!best || (pl.shanghaiScore || 0) > (best.shanghaiScore || 0)) ? pl : best, null);
-                            if (winner) {
-                                    this.winMessage = `🏆 ${winner.name} wins Shanghai with ${winner.shanghaiScore} points! Click New Match to start a new game.`;
-                                    setTimeout(() => {
-                        this.isGameOver = true;
-                                        this.startShanghaiNewGame();
-                                        this.winMessage = '';
-                                    }, 1400);
+                            const maxScore = Math.max(...pool.map((pl) => Number(pl.shanghaiScore || 0)));
+                            const tiedPlayers = pool
+                                .map((pl, index) => ({ pl, index }))
+                                .filter((entry) => Number(entry.pl.shanghaiScore || 0) === maxScore);
+
+                            // Tied high score → tied game: flash all tied scores, show message, game won (only UNDO works)
+                            if (tiedPlayers.length > 1) {
+                                this.winMessage = 'TIED GAME!!';
+                                this.isGameOver = true;
+                                this.flashScoreIndexes(tiedPlayers.map((entry) => entry.index), 3000);
+                                return;
                             }
+
+                            const winner = tiedPlayers[0];
+                            this.winMessage = `🏆 ${winner.pl.name} wins Shanghai with ${winner.pl.shanghaiScore} points! Click New Match to start a new game.`;
+                            this.isGameOver = true;
+                            this.flashWinner(winner.index);  // Flash winner's score in yellow for 3 seconds
+                            setTimeout(() => {
+                                this.startShanghaiNewGame();
+                                this.winMessage = '';
+                            }, 3000);
                             return;
                         }
                     }
@@ -1315,12 +1352,26 @@
                                 const winner = pool.reduce((best, pl) =>
                                     (!best || (pl.shanghaiScore || 0) > (best.shanghaiScore || 0)) ? pl : best, null);
                                 if (winner) {
+                                    const maxScore = Math.max(...pool.map((pl) => Number(pl.shanghaiScore || 0)));
+                                    const tiedPlayers = pool
+                                        .map((pl, index) => ({ pl, index }))
+                                        .filter((entry) => Number(entry.pl.shanghaiScore || 0) === maxScore);
+
+                                    // Tied high score → tied game: flash all tied scores, show message, game won (only UNDO works)
+                                    if (tiedPlayers.length > 1) {
+                                        this.winMessage = 'TIED GAME!!';
+                                        this.isGameOver = true;
+                                        this.flashScoreIndexes(tiedPlayers.map((entry) => entry.index), 3000);
+                                        return;
+                                    }
+
                                     this.winMessage = `🏆 ${winner.name} wins Shanghai with ${winner.shanghaiScore} points! Click New Match to start a new game.`;
+                                    this.isGameOver = true;
+                                    this.flashWinner(this.players.indexOf(winner));  // Flash winner's score in yellow for 3 seconds
                                     setTimeout(() => {
-                        this.isGameOver = true;
                                         this.startShanghaiNewGame();
                                         this.winMessage = '';
-                                    }, 1400);
+                                    }, 3000);
                                 }
                                 return;
                             }
@@ -1407,6 +1458,7 @@
                 /** Appends a clicked target number to the BowTie round input */
                 addBowTieRoundTarget(target) {
                     if (!this.isBowTieGameMode()) return;
+                    this.x01BustMessage = '';
                     this.bowTieMessage = '';
                     if (['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)) return;
 
@@ -1430,6 +1482,7 @@
 
                 /** Clears the current round input and dart hits in BowTie */
                 clearBowTieRoundInput() {
+                    this.x01BustMessage = '';
                     this.bowTieRoundInput = '';
                     this.bowTieDarts = [];
                     this.bowTieMessage = '';
@@ -1561,6 +1614,7 @@
                  */
                 submitBowTieTurn() {
                     if (!this.isBowTieGameMode()) return;
+                    this.x01BustMessage = '';
                     const player = this.players[this.activePlayer];
                     if (!player) return;
 
@@ -1605,29 +1659,38 @@
 
                     // Game over check when all 12 rounds are finished
                     if (this.bowTieRoundIndex >= this.getBowTieRounds().length) {
-                        const winner = this.players.reduce((best, currentPlayer) => {
-                            if (!best || Number(currentPlayer.bowTieScore) > Number(best.bowTieScore)) return currentPlayer;
-                            return best;
-                        }, null);
-                        if (winner) {
-                            this.winMessage = `${winner.name} wins BowTie with ${winner.bowTieScore} points! Click New Match to start a new game.`;
-                            // Show the win message in the message space, then reset for another game
-                        this.isGameOver = true;
-                            setTimeout(() => {
-                                this.players = this.players.map((pl) => ({
-                                    ...pl,
-                                    bowTieScore: 0,
-                                    turnDarts: 0
-                                }));
-                                this.activePlayer = 0;
-                                this.bowTieRoundIndex = 0;
-                                this.bowTieDarts = [];
-                                this.bowTieRoundInput = '';
-                                this.bowTieMessage = '';
-                                this.winMessage = '';
-                                this.undoStack = [this.saveUndoStateSnapshot()];
-                            }, 1400);
+                        const maxScore = Math.max(...this.players.map((pl) => Number(pl.bowTieScore || 0)));
+                        const tiedPlayers = this.players
+                            .map((pl, index) => ({ pl, index }))
+                            .filter((entry) => Number(entry.pl.bowTieScore || 0) === maxScore);
+
+                        // Tied high score → tied game: flash all tied scores, show message, game won (only UNDO works)
+                        if (tiedPlayers.length > 1) {
+                            this.winMessage = 'TIED GAME!!';
+                            this.isGameOver = true;
+                            this.flashScoreIndexes(tiedPlayers.map((entry) => entry.index), 3000);
+                            return;
                         }
+
+                        const winner = tiedPlayers[0];
+                        this.winMessage = `${winner.pl.name} wins BowTie with ${winner.pl.bowTieScore} points! Click New Match to start a new game.`;
+                        this.isGameOver = true;
+                        this.flashWinner(winner.index);  // Flash winner's score in yellow for 3 seconds
+                        // Show the win message in the message space, then reset for another game
+                        setTimeout(() => {
+                            this.players = this.players.map((pl) => ({
+                                ...pl,
+                                bowTieScore: 0,
+                                turnDarts: 0
+                            }));
+                            this.activePlayer = 0;
+                            this.bowTieRoundIndex = 0;
+                            this.bowTieDarts = [];
+                            this.bowTieRoundInput = '';
+                            this.bowTieMessage = '';
+                            this.winMessage = '';
+                            this.undoStack = [this.saveUndoStateSnapshot()];
+                        }, 3000);
                     }
                 },
 
@@ -1639,9 +1702,11 @@
                  * Supports both BowTie and X01 active inputs.
                  */
                 pressKey(val) {
-if (this.isGameOver) {
+                    if (this.isGameOver) {
                         return;
                     }
+                    // Clear any stale X01 "max score is 180" alert when any other button is selected
+                    this.x01BustMessage = '';
                     if (this.isBowTieGameMode()) {
                         this.bowTieMessage = '';
                         if (val === 'back') {
@@ -1734,12 +1799,14 @@ if (this.isGameOver) {
 
                 /** Direct preset score submission (e.g. clicking 26, 41, 60, etc.) */
                 setScore(num) {
+                    this.x01BustMessage = '';
                     this.currentTurnScore = num.toString();
                     this.submitX01();
                 },
 
                 /** Dedicated bust button action (submits 0 score) */
                 bustTurn() {
+                    this.x01BustMessage = '';
                     this.currentTurnScore = '0';
                     this.submitX01();
                 },
@@ -1749,6 +1816,9 @@ if (this.isGameOver) {
                  * Enforces the max score guard (> 180), bust rules, and leg win conditions.
                  */
                 submitX01() {
+                    if (this.isGameOver) return;
+                    // Clear any stale alert when a new turn is submitted
+                    this.x01BustMessage = '';
                     let pts = this.evaluateTurnScore();
                     // Max score validation: A 3-dart turn score cannot exceed 180
                     if (pts > 180) {
@@ -1777,6 +1847,7 @@ if (this.isGameOver) {
                     if (p.score === 0) {
                         this.winMessage = `${p.name} WINS THE LEG! Click New Match to start a new game.`;
                         this.isGameOver = true;  // Disable buttons after win
+                        this.flashWinner(actingPlayer);  // Flash winner's score in yellow for 3 seconds
                         // Show the win message in the message space - persists until NEW MATCH is hit
                         this.saveUndoStateSnapshot();
                         return;
@@ -1984,6 +2055,7 @@ if (this.isGameOver) {
                  *    extra marks beyond 3 score points immediately. Points are never wiped out unless UNDO is pressed.
                  */
                 hitCricket(playerIndex, target, multiplier) {
+                    this.x01BustMessage = '';
                     const p = this.players[playerIndex];
                     if (!p) return;
 
@@ -2061,6 +2133,8 @@ if (this.isGameOver) {
                  * Saves undo state, clears messages, clears round input, resets turn darts, and advances to the next player.
                  */
                 submitCricketTurn() {
+                    if (this.isGameOver) return;
+                    this.x01BustMessage = '';
                     this.saveUndoState();
                     this.clearScoreFlash();
                     this.cricketRoundInput = '';
@@ -2080,6 +2154,7 @@ if (this.isGameOver) {
                         if (allOthersLowerOrEqual) {
                             this.winMessage = `${current.name} WINS THE MATCH! Click New Match to start a new game.`;
                             this.isGameOver = true;
+                            this.flashWinner(this.activePlayer);  // Flash winner's score in yellow for 3 seconds
                             this.saveUndoStateSnapshot();
                             return;
                         }
