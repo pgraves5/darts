@@ -176,7 +176,7 @@
                 <div :class="(isX01GameMode() ? 'grid-cols-' + players.length : 'grid ' + getPlayerGridClasses()) + ' bg-slate-800 border-b border-slate-700 text-center shrink-0 grid'" class="grid grid-cols-2">
                     <template x-for="(player, index) in players" :key="index">
                         <div
-                            :class="(activePlayer === index ? 'bg-slate-700/80 border-b-4 border-red-500' : 'opacity-70') + (isX01GameMode() ? ' p-2' : (isCricketGameMode() ? ' p-3' : ' p-3.5'))"
+                            :class="(activePlayer === index ? 'bg-red-500/30 border-b-4 border-red-500' : 'opacity-70') + (isX01GameMode() ? ' p-2' : (isCricketGameMode() ? ' p-3' : ' p-3.5'))"
                             class="transition-all border-r border-slate-700 last:border-r-0"
                         >
                             <!-- Player Name (scaled 20%): YELLOW for the active player, white for the next player after ENTER -->
@@ -317,7 +317,7 @@
                                     <template x-for="(row, rowIndex) in getBowTiePlayerRows()" :key="rowIndex">
                                         <div class="grid gap-2" :style="'grid-template-columns: repeat(' + row.length + ', minmax(0, 1fr))'">
                                             <template x-for="(player, index) in row" :key="player.index">
-                                                <div :class="activePlayer === player.index ? 'bg-slate-700 border-t-4 border-red-500' : 'bg-slate-900/70'" class="min-w-0 rounded-lg border border-slate-700 px-1 py-2 text-center">
+                                                <div :class="activePlayer === player.index ? 'bg-red-500/30 border-t-4 border-red-500' : 'bg-slate-900/70'" class="min-w-0 rounded-lg border border-slate-700 px-1 py-2 text-center">
                                                     <div :class="'text-3xl font-bold uppercase tracking-wide truncate' + (activePlayer === player.index ? ' text-yellow-400' : ' text-white')" x-text="player.name"></div>
                                                     <div
                                                         class="mt-1 font-black tracking-tight leading-none whitespace-nowrap"
@@ -352,7 +352,7 @@
                                     <button @click="pressKey('+')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg text-yellow-300 disabled:opacity-40">+</button>
                                     <button @click="pressKey('0')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">0</button>
                                     <button @click="pressKey('*')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg text-yellow-300 disabled:opacity-40">×</button>
-                                    <div class="keypad-btn"></div>
+                                    <button @click="addBowTieSpace()" :disabled="isGameOver" class="keypad-btn bg-blue-200 hover:bg-blue-300 text-blue-900 font-bold py-2 rounded-lg">SPACE</button>
                                 </div>
 
                                 <!-- BowTie Round Input Field (scaled 20%): enlarged 'Score for round' label and input text (+2 sizes) -->
@@ -369,8 +369,8 @@
                                 </div>
                                 <!-- BowTie Validation / Warning Message Area (scaled 20%) -->
                                 <div
-                                    class="w-full text-center text-red-500 font-bold text-sm min-h-[1.5rem] flex items-center justify-center mt-1"
-                                    x-text="bowTieMessage || '\u00A0'"
+                                    :class="winMessage ? 'w-full text-center text-yellow-400 font-bold text-sm min-h-[1.5rem] flex items-center justify-center mt-1' : 'w-full text-center text-red-500 font-bold text-sm min-h-[1.5rem] flex items-center justify-center mt-1'"
+                                    x-text="bowTieMessage || winMessage || '\u00A0'"
                                 ></div>
                                 <!-- BowTie Submit Button (scaled 20%) -->
                                 <div class="mt-1">
@@ -399,7 +399,7 @@
                         <div class="mt-2 grid gap-2" :style="'grid-template-columns: repeat(' + Math.min(players.length, 4) + ', minmax(0, 1fr))'">
                             <template x-for="(player, idx) in players" :key="idx">
                                 <div
-                                    :class="activePlayer === idx ? 'bg-slate-700 border-t-4 border-red-500' : (player.shanghaiEliminated ? 'bg-red-950/60 opacity-60' : 'bg-slate-900/70')"
+                                    :class="activePlayer === idx ? 'bg-red-500/30 border-t-4 border-red-500' : (player.shanghaiEliminated ? 'bg-red-950/60 opacity-60' : 'bg-slate-900/70')"
                                     class="rounded-lg border border-slate-700 px-1 py-2 text-center min-w-0"
                                 >
                                     <div :class="'text-2xl font-bold uppercase tracking-wide truncate' + (activePlayer === idx ? ' text-yellow-400' : ' text-white')" x-text="player.name"></div>
@@ -1287,12 +1287,49 @@
                  * When all 10 rounds are complete, declares the winner and restarts on the scoring screen.
                  * @param {boolean} preserveMessage - When true, keeps the current penalty message visible briefly
                  */
+                /**
+                 * Declares the Shanghai game result once all 10 rounds are complete.
+                 * Does NOT advance shanghaiRoundIndex past 9 so the scoring buttons
+                 * stay at '10 D10 T10' instead of advancing to '11 D11 T11'.
+                 * @returns {boolean} true if the game was ended
+                 */
+                finishShanghaiGame() {
+                    const eligible = this.players.filter((pl) => !pl.shanghaiEliminated);
+                    const pool = eligible.length > 0 ? eligible : this.players;
+                    const maxScore = Math.max(...pool.map((pl) => Number(pl.shanghaiScore || 0)));
+                    const tiedPlayers = pool
+                        .map((pl, index) => ({ pl, index }))
+                        .filter((entry) => Number(entry.pl.shanghaiScore || 0) === maxScore);
+
+                    // Tied high score → tied game: flash all tied scores, show message, game won (only UNDO works)
+                    if (tiedPlayers.length > 1) {
+                        this.winMessage = 'Game Tied between players';
+                        this.isGameOver = true;
+                        this.flashScoreIndexes(tiedPlayers.map((entry) => entry.index), 5000);
+                        return true;
+                    }
+
+                    const winner = tiedPlayers[0];
+                    this.winMessage = '🏆 ' + winner.pl.name + ' wins Shanghai with ' + winner.pl.shanghaiScore + ' points! Click New Match to start a new game.';
+                    this.isGameOver = true;
+                    this.flashWinner(winner.index);
+                    // Scores are kept (not reset to zero) so UNDO can still roll back previous turns.
+                    return true;
+                },
+
                 advanceShanghaiTurn(preserveMessage) {
                     const totalPlayers = this.players.length;
                     const nextPlayer = (this.activePlayer + 1) % totalPlayers;
 
                     // If we wrapped back around to player 0, a full round cycle was completed
                     if (nextPlayer === 0 || nextPlayer <= this.activePlayer) {
+                        // Round 10 is the final round. When it completes, declare the winner
+                        // without advancing shanghaiRoundIndex past 9 so the scoring buttons
+                        // stay at '10 D10 T10' instead of becoming '11 D11 T11'.
+                        if (this.shanghaiRoundIndex >= 9) {
+                            this.finishShanghaiGame();
+                            return;
+                        }
                         this.shanghaiRoundIndex += 1;
                         // Remove any message shown for the round that just ended so the
                         // target warning (rounds 3, 5, 8) is cleared once the round target
@@ -1307,31 +1344,6 @@
                         } else if (newTarget === 8) {
                             this.shanghaiMessage = 'If you miss an 8, you will be out of the game!';
                         }
-
-                        // Check game over (all 10 rounds done)
-                        if (this.shanghaiRoundIndex >= 10) {
-                            const eligible = this.players.filter((pl) => !pl.shanghaiEliminated);
-                            const pool = eligible.length > 0 ? eligible : this.players;
-                            const maxScore = Math.max(...pool.map((pl) => Number(pl.shanghaiScore || 0)));
-                            const tiedPlayers = pool
-                                .map((pl, index) => ({ pl, index }))
-                                .filter((entry) => Number(entry.pl.shanghaiScore || 0) === maxScore);
-
-                            // Tied high score → tied game: flash all tied scores, show message, game won (only UNDO works)
-                            if (tiedPlayers.length > 1) {
-                                this.winMessage = 'TIED GAME!!';
-                                this.isGameOver = true;
-                                this.flashScoreIndexes(tiedPlayers.map((entry) => entry.index), 5000);
-                                return;
-                            }
-
-                            const winner = tiedPlayers[0];
-                            this.winMessage = `🏆 ${winner.pl.name} wins Shanghai with ${winner.pl.shanghaiScore} points! Click New Match to start a new game.`;
-                            this.isGameOver = true;
-                            this.flashWinner(winner.index);  // Flash winner's score in yellow for 5 seconds
-                            // Scores are kept (not reset to zero) so UNDO can still roll back previous turns.
-                            return;
-                        }
                     }
 
                     this.activePlayer = nextPlayer;
@@ -1342,33 +1354,12 @@
                         const wasAtEnd = this.activePlayer === totalPlayers - 1;
                         this.activePlayer = (this.activePlayer + 1) % totalPlayers;
                         if (wasAtEnd || this.activePlayer === 0) {
-                            this.shanghaiRoundIndex += 1;
-                            if (this.shanghaiRoundIndex >= 10) {
-                                const eligible = this.players.filter((pl) => !pl.shanghaiEliminated);
-                                const pool = eligible.length > 0 ? eligible : this.players;
-                                const winner = pool.reduce((best, pl) =>
-                                    (!best || (pl.shanghaiScore || 0) > (best.shanghaiScore || 0)) ? pl : best, null);
-                                if (winner) {
-                                    const maxScore = Math.max(...pool.map((pl) => Number(pl.shanghaiScore || 0)));
-                                    const tiedPlayers = pool
-                                        .map((pl, index) => ({ pl, index }))
-                                        .filter((entry) => Number(entry.pl.shanghaiScore || 0) === maxScore);
-
-                                    // Tied high score → tied game: flash all tied scores, show message, game won (only UNDO works)
-                                    if (tiedPlayers.length > 1) {
-                                        this.winMessage = 'TIED GAME!!';
-                                        this.isGameOver = true;
-                                        this.flashScoreIndexes(tiedPlayers.map((entry) => entry.index), 5000);
-                                        return;
-                                    }
-
-                                    this.winMessage = `🏆 ${winner.name} wins Shanghai with ${winner.shanghaiScore} points! Click New Match to start a new game.`;
-                                    this.isGameOver = true;
-                                    this.flashWinner(this.players.indexOf(winner));  // Flash winner's score in yellow for 5 seconds
-                                    // Scores are kept (not reset to zero) so UNDO can still roll back previous turns.
-                                }
+                            // Do not advance past the final round (Round 10).
+                            if (this.shanghaiRoundIndex >= 9) {
+                                this.finishShanghaiGame();
                                 return;
                             }
+                            this.shanghaiRoundIndex += 1;
                         }
                         safety++;
                     }
@@ -1482,6 +1473,13 @@
                     this.bowTieMessage = '';
                 },
 
+                /** Adds a space at the cursor position of the BowTie 'score for round' input (acts like the Space key) */
+                addBowTieSpace() {
+                    if (!this.isBowTieGameMode() || this.isGameOver) return;
+                    this.bowTieMessage = '';
+                    this.bowTieRoundInput = (this.bowTieRoundInput || '') + ' ';
+                },
+
                 /** Parses raw text input (e.g. '20 20 18' or 'T20 60') into structured dart objects */
                 parseBowTieRoundInput() {
                     const raw = String(this.bowTieRoundInput || '').trim();
@@ -1576,9 +1574,15 @@
                         return current + sumPoints(hits);
                     }
 
-                    // Target Rounds (20, 19, 18, 17, 16, 15): Only specified target hits count
+                    // Target Rounds (20, 19, 18, 17, 16, 15): Only specified target hits count.
+                    // A hit counts when its segment equals the target OR its value is evenly
+                    // divisible by the target (no remainder), e.g. Double/Triple of the target.
                     if (round.type === 'target') {
-                        const hits = darts.filter((dart) => Number(dart.value) === Number(round.target));
+                        const t = Number(round.target);
+                        const hits = darts.filter((dart) => {
+                            const v = Number(dart.value);
+                            return v === t || (v > 0 && v % t === 0);
+                        });
                         if (!hits.length) return this.rollBowTiePenalty(player);
                         return current + sumPoints(hits);
                     }
@@ -1660,14 +1664,14 @@
 
                         // Tied high score → tied game: flash all tied scores, show message, game won (only UNDO works)
                         if (tiedPlayers.length > 1) {
-                            this.winMessage = 'TIED GAME!!';
+                            this.winMessage = 'Game Tied between players';
                             this.isGameOver = true;
                             this.flashScoreIndexes(tiedPlayers.map((entry) => entry.index), 5000);
                             return;
                         }
 
                         const winner = tiedPlayers[0];
-                        this.winMessage = `${winner.pl.name} wins BowTie with ${winner.pl.bowTieScore} points! Click New Match to start a new game.`;
+                        this.winMessage = 'Player ' + winner.pl.name + ' won!';
                         this.isGameOver = true;
                         this.flashWinner(winner.index);  // Flash winner's score in yellow for 5 seconds
                         // After a win/tie the score is kept (not reset to zero) so UNDO can still
@@ -1898,7 +1902,13 @@
 
                         const subtotal = route.slice(0, -1).reduce((sum, item) => sum + item.value, 0);
                         if ([40, 32, 16].includes(subtotal)) return 0;
-                        return 1;
+
+                        // Improved prioritization: prefer standard tournament finishing doubles
+                        // (DBull, D20, D16), then prefer a higher-value first dart (more trebles).
+                        const doubleOrder = { 'DBull': 0, 'D20': 1, 'D16': 2 };
+                        const last = route[route.length - 1];
+                        const lastPref = doubleOrder[last ? last.label : ''] ?? 99;
+                        return lastPref * 100 - (route[0] ? route[0].value : 0);
                     };
 
                     const findExactCheckout = (dartCount) => {
