@@ -196,11 +196,10 @@
             <div class="game-board-area flex-1 p-1 sm:p-2 flex flex-col justify-start items-center overflow-y-auto min-h-0">
                 
                 <!-- X01 CHECKOUT GUIDE (scaled 20%)
-                     Suggests optimal 2-dart and 3-dart double-finish routes for remaining score <= 170 -->
+                     Suggests 1- and 2-dart outs below 41 and includes 3-dart routes from 41 to 170 -->
                 <template x-if="isX01GameMode()">
                     <div class="text-center mb-1">
-                        <div class="text-sm text-yellow-400 font-bold uppercase tracking-widest mb-0" x-show="checkoutInfo().oneDart || checkoutInfo().twoDart">Checkout Suggestion</div>
-                        <div class="mt-0.5 text-base text-slate-200" x-show="checkoutInfo().oneDart || checkoutInfo().twoDart || checkoutInfo().threeDart" x-text="`${checkoutInfo().oneDart ? '1 Dart: ' + checkoutInfo().oneDart : ''}${checkoutInfo().oneDart && (checkoutInfo().twoDart || checkoutInfo().threeDart) ? '   ---   ' : ''}${checkoutInfo().twoDart ? '2 Dart: ' + checkoutInfo().twoDart : ''}${checkoutInfo().twoDart && checkoutInfo().threeDart ? '   ---   ' : ''}${checkoutInfo().threeDart ? '3 Dart: ' + checkoutInfo().threeDart : ''}`"></div>
+                        <div class="mt-0.5 text-lg text-slate-200" x-show="checkoutInfo().oneDart || checkoutInfo().twoDart || checkoutInfo().threeDart" x-text="`${checkoutInfo().oneDart ? '1 Dart: ' + checkoutInfo().oneDart : ''}${checkoutInfo().oneDart && (checkoutInfo().twoDart || checkoutInfo().threeDart) ? '   ---   ' : ''}${checkoutInfo().twoDart ? '2 Dart: ' + checkoutInfo().twoDart : ''}${checkoutInfo().twoDart && checkoutInfo().threeDart ? '   ---   ' : ''}${checkoutInfo().threeDart ? '3 Dart: ' + checkoutInfo().threeDart : ''}`"></div>
                     </div>
                 </template>
 
@@ -2123,7 +2122,7 @@
                     const oneDartOption = throwOptions.find((opt) => opt.value === remaining && isValidFinish(opt));
                     const oneDart = oneDartOption ? oneDartOption.label : '';
                     const twoDart = findExactCheckout(2)[0] || '';
-                    const threeDart = findExactCheckout(3)[0] || '';
+                    const threeDart = remaining >= 41 ? findExactCheckout(3)[0] || '' : '';
 
                     if (oneDart) {
                         return { summary: '1-Dart checkout', oneDart, twoDart, threeDart };
