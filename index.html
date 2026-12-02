@@ -2117,18 +2117,12 @@
                 /** Provides feedback when a player has scored more than four Cricket hits. */
                 getCricketHitFeedback(playerIndex) {
                     const player = this.players[playerIndex];
-                    if (!player) return '';
+                    if (!player || playerIndex !== this.activePlayer) return '';
 
-                    const totalClosedMarks = [20, 19, 18, 17, 16, 15, 'B'].reduce((sum, target) => {
-                        const closedIndexes = this.players
-                            .map((candidate, index) => ((candidate.marks[target] || 0) >= 3 ? index : -1))
-                            .filter((index) => index !== -1);
-
-                        if (closedIndexes.length !== 1 || closedIndexes[0] !== playerIndex) return sum;
-                        return sum + (player.marks[target] || 0);
-                    }, 0);
-
-                    const hitCount = Math.max(totalClosedMarks, player.turnDarts || 0);
+                    const hitCount = this.cricketRoundInput
+                        .split(/\s+/)
+                        .filter(Boolean)
+                        .reduce((total, hit) => total + (hit.startsWith('T') ? 3 : (hit.startsWith('D') ? 2 : 1)), 0);
                     return hitCount > 4 ? `${player.name}: ${hitCount} hits` : '';
                 },
 
