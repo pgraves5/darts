@@ -302,7 +302,7 @@
                                         :class="[
                                             'block w-full whitespace-nowrap rounded-md border border-slate-600 px-2 py-2 font-black text-slate-100 hover:brightness-110 focus:outline-none active:scale-[0.98] bg-slate-700/90',
                                             [20, 19, 18, 17, 16, 15].includes(target) ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl',
-                                            isCurrentBowTieTarget(target) ? 'bg-red-300 text-red-950 border-red-200 shadow-[0_0_0_2px_rgba(254,202,202,0.9),0_0_16px_rgba(239,68,68,0.7)] ring-2 ring-red-200/90' : '',
+                                            isCurrentBowTieTarget(target) ? 'bg-red-300 text-red-500 border-red-200 shadow-[0_0_0_2px_rgba(254,202,202,0.9),0_0_16px_rgba(239,68,68,0.7)] ring-2 ring-red-200/90' : '',
                                             ['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target) ? 'opacity-50 cursor-not-allowed' : ''
                                         ]"
                                         x-text="target"
@@ -430,8 +430,8 @@
                                     :disabled="isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
                                     class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-green-500 hover:bg-green-600 text-white border border-green-500"
                                 >
-                                    <div class="text-xl text-white">Double</div>
-                                    <div class="font-black text-5xl text-white" x-text="'D' + (shanghaiRoundIndex + 1)"></div>
+                                    <div class="text-xl text-green-400">Double</div>
+                                    <div class="font-black text-5xl text-green-400" x-text="'D' + (shanghaiRoundIndex + 1)"></div>
                                 </button>
                                 <!-- Triple button -->
                                 <button
@@ -439,8 +439,8 @@
                                     :disabled="isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
                                     class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-green-500 hover:bg-green-600 text-white border border-green-500"
                                 >
-                                    <div class="text-xl text-white">Triple</div>
-                                    <div class="font-black text-5xl text-white" x-text="'T' + (shanghaiRoundIndex + 1)"></div>
+                                    <div class="text-xl text-green-400">Triple</div>
+                                    <div class="font-black text-5xl text-green-400" x-text="'T' + (shanghaiRoundIndex + 1)"></div>
                                 </button>
                             </div>
 
@@ -577,7 +577,7 @@
                 bowTieRoundIndex: 0,               // Current active round index in BowTie (0 to 11)
                 bowTieDarts: [],                   // Recorded darts thrown in the current BowTie round
                 bowTieRoundInput: '',              // Text expression for BowTie round score
-                bowTieMessage: '',                 // Validation / alert message for BowTie (e.g. max score 180)
+                bowTieMessage: '',                 // Validation / alert message for BowTie (max score: 150 Bull, 9x target for 20-15)
                 cricketRoundInput: '',             // Recorded button clicks for current Cricket turn (e.g. 'T20 D19 18')
                 cricketTurnMarks: {},              // Targets hit by the active player during the current Cricket turn
                 cricketHitLimitMessage: '',        // Alert message for Cricket (closed target or 3-dart limit)
@@ -1623,11 +1623,23 @@
                     const round = this.getCurrentBowTieRound();
                     const darts = this.parseBowTieRoundInput();
                     const sumPoints = (items) => items.reduce((total, dart) => total + (Number(dart.value) || 0) * (Number(dart.multiplier) || 1), 0);
-                    const enteredPoints = sumPoints(darts);
 
-                    // Max score validation: A 3-dart turn score cannot exceed 180
-                    if (enteredPoints > 180) {
-                        this.bowTieMessage = 'The max score is 180, please correct the score and try ENTER again';
+                    // Target rounds (20-15) and Bullseye: when the entry uses + or x, calculate each part and
+                    // only record scores that are evenly divisible by the target number (no remainder).
+                    let scoredDarts = darts;
+                    if ((round.type === 'target' || round.type === 'bull') && /[+*xX]/.test(String(this.bowTieRoundInput || ''))) {
+                        const t = round.type === 'bull' ? 25 : Number(round.target);
+                        scoredDarts = darts.filter((dart) => Number(dart.value) > 0 && Number(dart.value) % t === 0);
+                    }
+                    const enteredPoints = sumPoints(scoredDarts);
+
+                    // Max score validation: Bullseye max is 150; targets 20-15 max is 9 x the target (e.g. 9x20 = 180)
+                    let maxScore = 180;
+                    if (round.type === 'bull') maxScore = 150;
+                    else if (round.type === 'target') maxScore = 9 * Number(round.target);
+
+                    if (enteredPoints > maxScore) {
+                        this.bowTieMessage = `The max score is ${maxScore}, please correct the score and try ENTER again`;
                         return;
                     }
 
@@ -1647,7 +1659,7 @@
                             player.bowTieScore = this.rollBowTiePenalty(player);
                         }
                     } else {
-                        player.bowTieScore = this.resolveBowTieRound(player, round, darts);
+                        player.bowTieScore = this.resolveBowTieRound(player, round, scoredDarts);
                     }
 
                     this.clearScoreFlash();
