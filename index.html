@@ -419,7 +419,7 @@
                                 <button
                                     @click="hitShanghai('single')"
                                     :disabled="isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
-                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-green-500 hover:bg-green-600 text-white border border-green-500"
+                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-green-400 hover:bg-green-500 text-white border border-green-400"
                                 >
                                     <div class="text-xl text-white">Single</div>
                                     <div class="font-black text-5xl text-white" x-text="shanghaiRoundIndex + 1"></div>
@@ -428,19 +428,19 @@
                                 <button
                                     @click="hitShanghai('double')"
                                     :disabled="isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
-                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-green-500 hover:bg-green-600 text-white border border-green-500"
+                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-green-400 hover:bg-green-500 text-white border border-green-400"
                                 >
-                                    <div class="text-xl text-green-200">Double</div>
-                                    <div class="font-black text-5xl text-green-200" x-text="'D' + (shanghaiRoundIndex + 1)"></div>
+                                    <div class="text-xl text-white">Double</div>
+                                    <div class="font-black text-5xl text-white" x-text="'D' + (shanghaiRoundIndex + 1)"></div>
                                 </button>
                                 <!-- Triple button -->
                                 <button
                                     @click="hitShanghai('triple')"
                                     :disabled="isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
-                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-green-500 hover:bg-green-600 text-white border border-green-500"
+                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-green-400 hover:bg-green-500 text-white border border-green-400"
                                 >
-                                    <div class="text-xl text-green-200">Triple</div>
-                                    <div class="font-black text-5xl text-green-200" x-text="'T' + (shanghaiRoundIndex + 1)"></div>
+                                    <div class="text-xl text-white">Triple</div>
+                                    <div class="font-black text-5xl text-white" x-text="'T' + (shanghaiRoundIndex + 1)"></div>
                                 </button>
                             </div>
 
