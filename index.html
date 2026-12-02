@@ -24,8 +24,8 @@
             user-select: none; 
             min-height: 100vh; 
             min-height: 100dvh; 
-        html { zoom: 140%; }
         }
+        html { zoom: 140%; }
 
         /* Optimize touch response times on interactive elements */
         button, input, select { 
@@ -696,7 +696,6 @@
                 isGameOver: false,                 // Track if a leg/game has been won
                 gameMode: '501',                   // Selected game mode ('501', '301', 'Cricket', 'BowTie', 'Shanghai', etc.)
                 startingMode: 'Straight-in',       // X01 starting rule ('Straight-in' or 'Double-in')
-                matchType: 'Single Leg',           // Match structure type
                 playerCount: 2,                    // Number of active players
                 activePlayer: 0,                   // Index of the player whose turn it currently is (their name shows YELLOW in their score box until ENTER passes the turn)
                 currentTurnScore: '',              // Active turn score expression for X01 (e.g. '20*3 + 19')
@@ -773,19 +772,6 @@
                             window.matchMedia('(display-mode: fullscreen)').matches ||
                             window.matchMedia('(display-mode: standalone)').matches
                         ))
-                    );
-                },
-
-                /**
-                 * Returns true if the browser exposes the Fullscreen API on the root element.
-                 */
-                canUseFullscreenApi() {
-                    const el = document.documentElement;
-                    return Boolean(
-                        el.requestFullscreen ||
-                        el.webkitRequestFullscreen ||
-                        el.mozRequestFullScreen ||
-                        el.msRequestFullscreen
                     );
                 },
 
@@ -1488,23 +1474,6 @@
                     }
                 },
 
-                /**
-                 * Resets the Shanghai game to round 1 WITHOUT returning to the menu.
-                 * All scores reset, eliminations cleared, stays on the scoring screen.
-                 */
-                startShanghaiNewGame() {
-                    this.players = this.players.map((p) => ({
-                        ...p,
-                        shanghaiScore: 0,
-                        shanghaiTurnDarts: 0,
-                        shanghaiEliminated: false
-                    }));
-                    this.shanghaiRoundIndex = 0;
-                    this.shanghaiMessage = '';
-                    this.activePlayer = 0;
-                    this.undoStack = [this.saveUndoStateSnapshot()];
-                },
-
                 /* ------------------------------------------------------------------
                    BOWTIE GAME RULES & SCORING ENGINE
                    ------------------------------------------------------------------ */
@@ -1665,18 +1634,6 @@
                         .filter((dart) => Number.isFinite(dart.value) && dart.value > 0);
                 },
 
-                /** Records a dart thrown in BowTie; auto-submits turn after 3 darts */
-                bowTieAddDart(value, multiplier = 1) {
-                    if (!this.isBowTieGameMode()) return;
-                    this.bowTieDarts.push({ 
-                        value: value === null ? 0 : Number(value), 
-                        multiplier: Number(multiplier) || 0, 
-                        color: value === null ? 'miss' : (value === 25 || value === 50 ? 'green' : (value % 2 === 0 ? 'black' : 'red')) 
-                    });
-                    if (this.bowTieDarts.length >= 3) {
-                        this.submitBowTieTurn();
-                    }
-                },
 
                 /** BowTie penalty rule: Halves player score (rounding up if odd) on missed target round */
                 rollBowTiePenalty(player) {
@@ -2156,48 +2113,6 @@
                     return '⨷';
                 },
 
-                /** Returns extra points scored on an open number for Cricket */
-                getCricketExtraScore(playerIndex, target) {
-                    const player = this.players[playerIndex];
-                    const otherIndex = playerIndex === 0 ? 1 : 0;
-                    const playerMarks = player.marks[target] || 0;
-                    const otherMarks = this.players[otherIndex].marks[target] || 0;
-                    const targetValue = target === 'B' ? 25 : Number(target);
-
-                    if (playerMarks < 3 || otherMarks >= 3) return '';
-
-                    const extraMarks = Math.max(0, playerMarks - 3);
-                    return extraMarks > 0 ? String(extraMarks * targetValue) : '';
-                },
-
-                /** Provides feedback string if a player scores a large number of hits */
-                getCricketHitFeedback(playerIndex) {
-                    const player = this.players[playerIndex];
-                    const totalClosedMarks = [20, 19, 18, 17, 16, 15, 'B'].reduce((sum, target) => {
-                        const closedIndexes = this.players
-                            .map((candidate, index) => ((candidate.marks[target] || 0) >= 3 ? index : -1))
-                            .filter((index) => index !== -1);
-
-                        if (closedIndexes.length !== 1) return sum;
-                        const winnerIndex = closedIndexes[0];
-                        if (winnerIndex !== playerIndex) return sum;
-                        return sum + (this.players[winnerIndex].marks[target] || 0);
-                    }, 0);
-
-                    const displayHits = Math.max(totalClosedMarks, player.turnDarts || 0);
-                    if (displayHits > 4) return `${player.name}: ${displayHits} hits`;
-                    return '';
-                },
-
-                /**
-                 * Helper placeholder for Cricket scores. Points in Cricket are permanently accumulated
-                 * on each valid hit in hitCricket() and restored directly via undo snapshots.
-                 */
-                recalcCricketScores() {
-                    // Points are accumulated incrementally on each valid dart hit and preserved
-                    // in undo snapshots so scores are never wiped out when opponents close targets.
-                },
-
                 /**
                  * Records a hit on a Cricket target for the active player.
                  * Enforces:
@@ -2277,11 +2192,6 @@
                     }
                 },
 
-                /** Records a missed dart in Cricket */
-                missCricket() {
-                    this.submitCricketTurn();
-                },
-
                 /**
                  * Submits the active player's Cricket turn.
                  * Saves undo state, clears messages, clears round input, resets turn darts, and advances to the next player.
@@ -2317,55 +2227,6 @@
                     this.activePlayer = (this.activePlayer + 1) % this.players.length;
                 },
 
-                /* ------------------------------------------------------------------
-                   GEOMETRIC DARTBOARD SEGMENTS (Helper utilities for board graphics)
-                   ------------------------------------------------------------------ */
-                /** Converts polar coordinates (angle & radius) to Cartesian (x, y) */
-                polarToCartesian(cx, cy, radius, angleDeg) {
-                    const radians = (angleDeg - 90) * (Math.PI / 180);
-                    return {
-                        x: cx + radius * Math.cos(radians),
-                        y: cy + radius * Math.sin(radians)
-                    };
-                },
-
-                /** Generates SVG path string for an annular ring segment */
-                describeRingSegment(cx, cy, innerR, outerR, startDeg, endDeg) {
-                    const startOuter = this.polarToCartesian(cx, cy, outerR, startDeg);
-                    const endOuter = this.polarToCartesian(cx, cy, outerR, endDeg);
-                    const startInner = this.polarToCartesian(cx, cy, innerR, startDeg);
-                    const endInner = this.polarToCartesian(cx, cy, innerR, endDeg);
-                    return [
-                        `M ${startOuter.x} ${startOuter.y}`,
-                        `L ${endOuter.x} ${endOuter.y}`,
-                        `L ${endInner.x} ${endInner.y}`,
-                        `L ${startInner.x} ${startInner.y}`,
-                        'Z'
-                    ].join(' ');
-                },
-
-                /** Returns geometry descriptors for standard 20-segment dartboard */
-                getDartboardSegments() {
-                    const numbers = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
-                    const cx = 210;
-                    const cy = 210;
-                    return numbers.map((value, index) => {
-                        const startDeg = index * 18;
-                        const endDeg = startDeg + 18;
-                        const midDeg = (startDeg + endDeg) / 2;
-                        const labelPos = this.polarToCartesian(cx, cy, 76, midDeg);
-                        return {
-                            value,
-                            startDeg,
-                            endDeg,
-                            singlePath: this.describeRingSegment(cx, cy, 32, 66, startDeg, endDeg),
-                            triplePath: this.describeRingSegment(cx, cy, 66, 83, startDeg, endDeg),
-                            doublePath: this.describeRingSegment(cx, cy, 118, 138, startDeg, endDeg),
-                            labelX: labelPos.x,
-                            labelY: labelPos.y
-                        };
-                    });
-                }
             };
         }
     </script>
