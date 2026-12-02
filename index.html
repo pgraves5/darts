@@ -430,8 +430,8 @@
                                     :disabled="isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
                                     class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-green-500 hover:bg-green-600 text-white border border-green-500"
                                 >
-                                    <div class="text-xl text-green-400">Double</div>
-                                    <div class="font-black text-5xl text-green-400" x-text="'D' + (shanghaiRoundIndex + 1)"></div>
+                                    <div class="text-xl text-green-200">Double</div>
+                                    <div class="font-black text-5xl text-green-200" x-text="'D' + (shanghaiRoundIndex + 1)"></div>
                                 </button>
                                 <!-- Triple button -->
                                 <button
@@ -439,8 +439,8 @@
                                     :disabled="isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
                                     class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-green-500 hover:bg-green-600 text-white border border-green-500"
                                 >
-                                    <div class="text-xl text-green-400">Triple</div>
-                                    <div class="font-black text-5xl text-green-400" x-text="'T' + (shanghaiRoundIndex + 1)"></div>
+                                    <div class="text-xl text-green-200">Triple</div>
+                                    <div class="font-black text-5xl text-green-200" x-text="'T' + (shanghaiRoundIndex + 1)"></div>
                                 </button>
                             </div>
 
@@ -1624,14 +1624,20 @@
                     const darts = this.parseBowTieRoundInput();
                     const sumPoints = (items) => items.reduce((total, dart) => total + (Number(dart.value) || 0) * (Number(dart.multiplier) || 1), 0);
 
-                    // Target rounds (20-15) and Bullseye: when the entry uses + or x, calculate each part and
-                    // only record scores that are evenly divisible by the target number (no remainder).
-                    let scoredDarts = darts;
-                    if ((round.type === 'target' || round.type === 'bull') && /[+*xX]/.test(String(this.bowTieRoundInput || ''))) {
+                    const enteredPoints = sumPoints(darts);
+
+                    // Target rounds (20-15) and Bullseye: when the entry uses + or x, every calculated/entered
+                    // score must be evenly divided by the target number (no remainder). If any part is not
+                    // divisible, the whole round fails.
+                    const usesOperator = /[+*xX]/.test(String(this.bowTieRoundInput || ''));
+                    if ((round.type === 'target' || round.type === 'bull') && usesOperator) {
                         const t = round.type === 'bull' ? 25 : Number(round.target);
-                        scoredDarts = darts.filter((dart) => Number(dart.value) > 0 && Number(dart.value) % t === 0);
+                        const allDivisible = darts.length > 0 && darts.every((dart) => ((Number(dart.value) || 0) * (Number(dart.multiplier) || 1)) % t === 0);
+                        if (!allDivisible) {
+                            this.bowTieMessage = `The score must be evenly divisible by ${t}, please correct the score and try ENTER again`;
+                            return;
+                        }
                     }
-                    const enteredPoints = sumPoints(scoredDarts);
 
                     // Max score validation: Bullseye max is 150; targets 20-15 max is 9 x the target (e.g. 9x20 = 180)
                     let maxScore = 180;
@@ -1658,8 +1664,11 @@
                         } else {
                             player.bowTieScore = this.rollBowTiePenalty(player);
                         }
+                    } else if ((round.type === 'target' || round.type === 'bull') && usesOperator) {
+                        // Divisibility already validated above; record all entered points
+                        player.bowTieScore = Number(player.bowTieScore || 0) + enteredPoints;
                     } else {
-                        player.bowTieScore = this.resolveBowTieRound(player, round, scoredDarts);
+                        player.bowTieScore = this.resolveBowTieRound(player, round, darts);
                     }
 
                     this.clearScoreFlash();
