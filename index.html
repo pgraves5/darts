@@ -300,9 +300,9 @@
                                         :disabled="isGameOver || ['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)"
                                         @click="if (!['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)) addBowTieRoundTarget(target)"
                                         :class="[
-                                            'block w-full whitespace-nowrap rounded-md border border-slate-600 px-2 py-2 font-black text-slate-100 hover:brightness-110 focus:outline-none active:scale-[0.98] bg-slate-700/90',
+                                            'block w-full whitespace-nowrap rounded-md border border-slate-600 px-2 py-2 font-black hover:brightness-110 focus:outline-none active:scale-[0.98] bg-slate-700/90',
                                             [20, 19, 18, 17, 16, 15].includes(target) ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl',
-                                            isCurrentBowTieTarget(target) ? 'bg-slate-900 text-red-500 border-red-400 shadow-[0_0_0_2px_rgba(254,202,202,0.9),0_0_16px_rgba(239,68,68,0.7)] ring-2 ring-red-200/90' : '',
+                                            isCurrentBowTieTarget(target) ? 'bg-slate-900 text-red-500 border-red-400 shadow-[0_0_0_2px_rgba(254,202,202,0.9),0_0_16px_rgba(239,68,68,0.7)] ring-2 ring-red-200/90' : 'text-slate-100',
                                             ['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target) ? 'opacity-50 cursor-not-allowed' : ''
                                         ]"
                                         x-text="target"
@@ -384,7 +384,7 @@
                 <!-- SHANGHAI GAME BOARD
                      Shanghai is played over 10 rounds (targets 1-10). Each turn a player records
                      up to three Single, Double, or Triple hits on the target number. The light-yellow
-                     hit buttons use white labels and target notation. Instant win ("Shanghai")
+                     hit buttons use black labels and target notation. Instant win ("Shanghai")
                      is achieved by hitting Single + Double + Triple in one 3-dart turn.
                      Penalties: Miss target 3 → score to 0; Miss target 5 → score halved;
                      Miss target 8 → player eliminated from remaining rounds. -->
@@ -420,28 +420,28 @@
                                 <button
                                     @click="hitShanghai('single')"
                                     :disabled="isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
-                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-white border border-yellow-200"
+                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-black border border-yellow-200"
                                 >
-                                    <div class="text-xl text-white">Single</div>
-                                    <div class="font-black text-5xl text-white" x-text="shanghaiRoundIndex + 1"></div>
+                                    <div class="text-xl text-black">Single</div>
+                                    <div class="font-black text-5xl text-black" x-text="shanghaiRoundIndex + 1"></div>
                                 </button>
                                 <!-- Double button -->
                                 <button
                                     @click="hitShanghai('double')"
                                     :disabled="isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
-                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-white border border-yellow-200"
+                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-black border border-yellow-200"
                                 >
-                                    <div class="text-xl text-white">Double</div>
-                                    <div class="font-black text-5xl text-white" x-text="'D' + (shanghaiRoundIndex + 1)"></div>
+                                    <div class="text-xl text-black">Double</div>
+                                    <div class="font-black text-5xl text-black" x-text="'D' + (shanghaiRoundIndex + 1)"></div>
                                 </button>
                                 <!-- Triple button -->
                                 <button
                                     @click="hitShanghai('triple')"
                                     :disabled="isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
-                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-white border border-yellow-200"
+                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-black border border-yellow-200"
                                 >
-                                    <div class="text-xl text-white">Triple</div>
-                                    <div class="font-black text-5xl text-white" x-text="'T' + (shanghaiRoundIndex + 1)"></div>
+                                    <div class="text-xl text-black">Triple</div>
+                                    <div class="font-black text-5xl text-black" x-text="'T' + (shanghaiRoundIndex + 1)"></div>
                                 </button>
                             </div>
 
