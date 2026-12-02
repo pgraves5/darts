@@ -419,28 +419,28 @@
                                 <button
                                     @click="hitShanghai('single')"
                                     :disabled="isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
-                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-green-100 hover:bg-green-200 text-green-900 border border-green-300"
+                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-green-500 hover:bg-green-600 text-white border border-green-500"
                                 >
-                                    <div class="text-xl text-green-700">Single</div>
-                                    <div class="font-black text-5xl text-green-900" x-text="shanghaiRoundIndex + 1"></div>
+                                    <div class="text-xl text-white">Single</div>
+                                    <div class="font-black text-5xl text-white" x-text="shanghaiRoundIndex + 1"></div>
                                 </button>
                                 <!-- Double button -->
                                 <button
                                     @click="hitShanghai('double')"
                                     :disabled="isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
-                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-green-100 hover:bg-green-200 text-green-900 border border-green-300"
+                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-green-500 hover:bg-green-600 text-white border border-green-500"
                                 >
-                                    <div class="text-xl text-green-700">Double</div>
-                                    <div class="font-black text-5xl text-green-900" x-text="'D' + (shanghaiRoundIndex + 1)"></div>
+                                    <div class="text-xl text-white">Double</div>
+                                    <div class="font-black text-5xl text-white" x-text="'D' + (shanghaiRoundIndex + 1)"></div>
                                 </button>
                                 <!-- Triple button -->
                                 <button
                                     @click="hitShanghai('triple')"
                                     :disabled="isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
-                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-green-100 hover:bg-green-200 text-green-900 border border-green-300"
+                                    class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-green-500 hover:bg-green-600 text-white border border-green-500"
                                 >
-                                    <div class="text-xl text-green-700">Triple</div>
-                                    <div class="font-black text-5xl text-green-900" x-text="'T' + (shanghaiRoundIndex + 1)"></div>
+                                    <div class="text-xl text-white">Triple</div>
+                                    <div class="font-black text-5xl text-white" x-text="'T' + (shanghaiRoundIndex + 1)"></div>
                                 </button>
                             </div>
 
@@ -1596,9 +1596,13 @@
                         return current + enteredPoints;
                     }
 
-                    // Bullseye Round: Only 25 (Single Bull) and 50 (Double Bull) count
+                    // Bullseye Round: Only 25 (Single Bull) counts, plus any recorded score
+                    // that is evenly divided by 25 (no remainder), e.g. 50, 75, 100 ...
                     if (round.type === 'bull') {
-                        const hits = darts.filter((dart) => [25, 50].includes(Number(dart.value)));
+                        const hits = darts.filter((dart) => {
+                            const v = Number(dart.value);
+                            return v === 25 || (v > 0 && v % 25 === 0);
+                        });
                         if (!hits.length) return this.rollBowTiePenalty(player);
                         return current + sumPoints(hits);
                     }
