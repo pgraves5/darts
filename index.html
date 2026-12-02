@@ -265,7 +265,7 @@
                         <div
                             :class="isAndroidPhone() ? 'text-[10px]' : 'text-sm'"
                             class="w-full text-center text-red-500 font-bold mb-1 min-h-[1.5rem] flex items-center justify-center"
-                            x-text="winMessage || cricketHitLimitMessage || '\u00A0'"
+                            x-text="winMessage || cricketHitLimitMessage || getCricketHitFeedback(activePlayer) || '\u00A0'"
                         ></div>
                         <!-- Undo and Enter actions (scaled 20%) -->
                         <div class="grid grid-cols-2 gap-2.5">
@@ -2111,6 +2111,24 @@
                     if (marks === 1) return '/';
                     if (marks === 2) return 'X';
                     return '⨷';
+                },
+
+                /** Provides feedback when a player has scored more than four Cricket hits. */
+                getCricketHitFeedback(playerIndex) {
+                    const player = this.players[playerIndex];
+                    if (!player) return '';
+
+                    const totalClosedMarks = [20, 19, 18, 17, 16, 15, 'B'].reduce((sum, target) => {
+                        const closedIndexes = this.players
+                            .map((candidate, index) => ((candidate.marks[target] || 0) >= 3 ? index : -1))
+                            .filter((index) => index !== -1);
+
+                        if (closedIndexes.length !== 1 || closedIndexes[0] !== playerIndex) return sum;
+                        return sum + (player.marks[target] || 0);
+                    }, 0);
+
+                    const hitCount = Math.max(totalClosedMarks, player.turnDarts || 0);
+                    return hitCount > 4 ? `${player.name}: ${hitCount} hits` : '';
                 },
 
                 /**
