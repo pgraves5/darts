@@ -72,7 +72,7 @@
             <div class="subtitle">Rules &amp; Game Guide &mdash; X01 &bull; Cricket &bull; BowTie &bull; Shanghai</div>
         </header>
 
-        <p>A responsive, browser-based darts scoreboard application supporting <strong>X01 Games</strong> (601, 501, 401, 301, 201, 101), <strong>Standard Cricket</strong>, <strong>3-Way Cricket</strong>, <strong>BowTie</strong>, and <strong>Shanghai</strong>. Open <code>index2.html</code> directly in any modern desktop, tablet, or mobile browser to play.</p>
+        <p>A responsive, browser-based darts scoreboard application supporting <strong>X01 Games</strong> (601, 501, 401, 301, 201, 101), <strong>Standard Cricket</strong>, <strong>3-Way Cricket</strong>, <strong>BowTie</strong>, and <strong>Shanghai</strong>. Open <code>index.html</code> directly in any modern desktop, tablet, or mobile browser to play.</p>
 
         <div class="toc">
             <h2>Table of Contents</h2>
@@ -108,7 +108,7 @@
                     <li>Selecting a new <strong>Game Mode</strong> automatically resets player names back to their defaults (<code>P1</code>, <code>P2</code>, <code>P3</code>, etc.).</li>
                     <li>Players can customize names prior to starting the match.</li>
                     <li>Names are automatically sanitized to uppercase alphanumeric characters.</li>
-                    <li>Name length limits: up to 5 characters for standard games and BowTie; up to 2 characters for games with more than 6 players.</li>
+                    <li>Name length limits: up to 5 characters, or 2 characters when a game has more than 6 players.</li>
                 </ul>
             </li>
             <li><strong>Starting Mode (X01 Only)</strong>: Choose between <strong>Straight-in</strong> (score counts immediately) and <strong>Double-in</strong> (must hit a double to begin scoring).</li>
@@ -120,6 +120,7 @@
             <li><strong>Header Title</strong>: Dynamically displays the active game mode and rule set (e.g. <code>501 - Double-in</code> or <code>Shanghai - Round 1 (Target: 1)</code>).</li>
             <li><strong>HELP Button</strong>: Located in the top header bar next to New Match. Selecting <strong>HELP</strong> opens this guide (<code>README.html</code>) in a new tab for instant access to game rules and match mechanics.</li>
             <li><strong>New Match</strong>: Located at the top right of the header bar. Selecting <strong>New Match</strong> returns to the setup screen at any time to configure and launch a fresh match.</li>
+            <li><strong>Reload</strong>: Refreshes the current page.</li>
             <li><strong>Enhanced High-Visibility Displays</strong>: All scoreboards, target matrices, player cards, average displays, and keypad controls are scaled up by 20% with high-contrast typography for optimal readability across phones, tablets, and large screens.</li>
         </ul>
 
@@ -171,8 +172,9 @@
             <li><strong>Finishing (Double-Out)</strong>: The final winning dart must land on a <strong>Double</strong> (D1&ndash;D20) or the <strong>Double Bull</strong> (50) to reach exactly 0.</li>
             <li><strong>Live Checkout Suggestions</strong>:
                 <ul>
-                    <li>For scores of 170 or lower, the app automatically calculates checkout routes, displayed on a single line. When the remaining score is a valid double finish (&le; 50), both the <strong>1-dart (double out)</strong> option and a <strong>2-dart</strong> option are shown; otherwise the best 2-dart and/or 3-dart routes are shown.</li>
-                    <li>Routes prioritize standard tournament doubles (D20, D16, DBull).</li>
+                    <li>For scores of 170 or lower, checkout suggestions are displayed on a single line. When the remaining score is a valid double finish (&le; 50), both the <strong>1-dart (double out)</strong> option and a <strong>2-dart</strong> option are shown; otherwise the best 2-dart and/or 3-dart routes are shown.</li>
+                    <li>Generated routes prioritize standard tournament doubles (D20, D16, DBull).</li>
+                    <li>For selected scores from 41 to 170 that have built-in suggestions, the app uses those routes; all other scores use generated checkout options. Score 48 shows both supplied options.</li>
                 </ul>
             </li>
             <li><strong>Running 3-Dart Average</strong>: The live scoreboard tracks and displays each player&rsquo;s 3-dart running average on their score card.</li>
@@ -274,14 +276,14 @@
             <li><strong>Free</strong>: Any dart that hits the board scores face value. If no dart hits a scoring segment, the player&rsquo;s score is halved.</li>
             <li><strong>20</strong>: Only hits on segment 20 (single, double, or treble) score points.</li>
             <li><strong>19</strong>: Only hits on segment 19 score points.</li>
-            <li><strong>Treble (T)</strong>: Any treble segment scores points. The entered round total <strong>must be divisible by 3</strong>.</li>
+            <li><strong>Treble (T)</strong>: The entered round total must be positive and <strong>divisible by 3</strong>.</li>
             <li><strong>18</strong>: Only hits on segment 18 score points.</li>
             <li><strong>17</strong>: Only hits on segment 17 score points.</li>
-            <li><strong>Double (D)</strong>: Any double segment scores points. The entered round total <strong>must be divisible by 2</strong>.</li>
+            <li><strong>Double (D)</strong>: The entered round total must be positive and <strong>divisible by 2</strong>.</li>
             <li><strong>16</strong>: Only hits on segment 16 score points.</li>
             <li><strong>15</strong>: Only hits on segment 15 score points.</li>
-            <li><strong>3 Color</strong>: A valid multi-color round score must be entered.</li>
-            <li><strong>BowTie (BT)</strong>: Valid BowTie round hits score points.</li>
+            <li><strong>3 Color</strong>: Any positive entered round total qualifies.</li>
+            <li><strong>BowTie (BT)</strong>: Any positive entered round total qualifies.</li>
             <li><strong>Bull (B)</strong>: Single Bull scores 25 points; Double Bull scores 50 points.</li>
         </ol>
         <h3>The Halving Penalty</h3>
@@ -295,6 +297,7 @@
             <li><strong>Active Round Indicator</strong>: The current round is highlighted in red on the left-hand TARGETS list.</li>
             <li><strong>Target Quick-Add</strong>: Clicking buttons 20&ndash;15 or Bull in the left targets list automatically appends the target value to the round input.</li>
             <li><strong>Score for Round Input</strong>: The <strong>Score for round</strong> label and input text are enlarged (<strong>2 sizes larger</strong>) for easy readability. Enter scores as total points (e.g. <code>60</code>), space/comma separated hits (<code>20 20 18</code>), or multiplication expressions (<code>20*3</code>).</li>
+            <li><strong>Target Round Validation</strong>: For rounds 20&ndash;15 and Bull, entries containing <code>+</code>, <code>*</code>, or <code>x</code> are accepted only when every calculated entry is divisible by that round&rsquo;s target value (25 for Bull).</li>
             <li><strong>Numeric Keypad</strong>:
                 <ul>
                     <li>Standard 0&ndash;9 keypad with arithmetic operators (<code>+</code>, <code>×</code>).</li>
@@ -302,7 +305,7 @@
                     <li>Redundant UNDO buttons next to ENTER have been eliminated, providing a clean, full-width <strong>ENTER</strong> button.</li>
                 </ul>
             </li>
-            <li><strong>Max Score Limit</strong>: Scores &gt; 180 are rejected with <code>&quot;The max score is 180, please correct the score and try ENTER again&quot;</code>.</li>
+            <li><strong>Max Score Limit</strong>: A turn is capped at 9 times the target for rounds 20&ndash;15 (for example, 180 in round 20); Bull is capped at 150 and other rounds at 180. Higher totals are rejected with a max-score message.</li>
             <li><strong>Winning</strong>: After all players have completed Round 12 (Bull), the player with the highest overall BowTie score is declared the winner.</li>
         </ul>
 
@@ -328,6 +331,7 @@
         <div class="rule-note">
             <strong>Multi-hit allowed:</strong> Each scoring button (Single, Double, Triple) may be hit more than once per turn &mdash; for example, a player can record three Triples of the round number in a single three-dart turn.
         </div>
+        <p>Use one hit button for each scoring dart, up to three hits, then select <strong>ENTER</strong> to submit. There is no separate MISS button: leave missed darts unrecorded. A turn can be submitted with fewer than three hits; if no hits were recorded, its score is zero and the round&rsquo;s zero-score penalty applies.</p>
 
         <h3>Instant Win (&ldquo;Shanghai&rdquo;)</h3>
         <p>If a player hits a Single, a Double, and a Triple of the round&rsquo;s active number in a single three-dart turn (in any order), they immediately win the game &mdash; regardless of how far behind they are in points.</p>
@@ -338,6 +342,7 @@
             <li><strong>Miss Target 3</strong>: the player&rsquo;s score goes to zero.</li>
             <li><strong>Miss Target 5</strong>: the player&rsquo;s score is cut in half (rounded up if odd before halving).</li>
             <li><strong>Miss Target 8</strong>: the player is eliminated &mdash; skip this player for targets 9 and 10.</li>
+            <li>In a two-player game, eliminating one player on target 8 immediately makes the other player the winner. With more players, play continues while eliminated players are skipped.</li>
         </ul>
 
         <h3>Winning</h3>
@@ -357,7 +362,7 @@
         </ul>
 
         <footer>
-            Darts Games Scoreboard &mdash; Rules &amp; Game Guide. Companion to <code>index2.html</code>. Generate this page from <code>README.md</code>.
+            Darts Games Scoreboard &mdash; Rules &amp; Game Guide. Companion to <code>index.html</code>. Generate this page from <code>README.md</code>.
         </footer>
     </div>
     <script>
@@ -433,4 +438,3 @@
     </script>
 </body>
 </html>
-
