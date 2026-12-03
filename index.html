@@ -33,6 +33,10 @@
             touch-action: manipulation; 
         }
 
+        .game-board-area button:not(:disabled) {
+            touch-action: none;
+        }
+
         /* Tactile feedback animation for on-screen numeric keypad buttons */
         .keypad-btn { 
             transition: transform 90ms ease; 
@@ -132,8 +136,8 @@
                 </div>
             </template>
 
-            <!-- Player Count Selector for games supporting variable counts (X01: 1-4, BowTie: 1-15, Shanghai: 1-15) -->
-            <template x-if="isX01GameMode() || isBowTieGameMode() || isShanghaiGameMode()">
+            <!-- Player Count Selector for games supporting variable player counts -->
+            <template x-if="isX01GameMode() || isStandardCricketGameMode() || isBowTieGameMode() || isShanghaiGameMode()">
                 <div>
                     <label class="text-[19.6px] text-slate-400 mb-1">Players</label>
                     <select x-model="playerCount" @change="setupPlayerNames(false)" class="bg-slate-800 border border-slate-700 rounded p-3 mb-4 text-[25.2px] text-white font-bold w-full focus:border-red-500 outline-none">
@@ -301,8 +305,10 @@
                                         :class="[
                                             'block w-full whitespace-nowrap rounded-md border border-slate-600 px-2 py-2 font-black hover:brightness-110 focus:outline-none active:scale-[0.98] bg-slate-700/90',
                                             [20, 19, 18, 17, 16, 15].includes(target) ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl',
-                                            isCurrentBowTieTarget(target) ? 'bg-slate-900 text-white border-red-400 shadow-[0_0_0_2px_rgba(254,202,202,0.9),0_0_16px_rgba(239,68,68,0.7)] ring-2 ring-red-200/90' : 'text-slate-100',
-                                            ['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target) ? 'opacity-50 cursor-not-allowed' : ''
+                                            isCurrentBowTieTarget(target) ? 'bg-slate-900 text-white border-red-400 shadow-[0_0_0_2px_rgba(254,202,202,0.9),0_0_16px_rgba(239,68,68,0.7)] ring-2 ring-red-200/90' : ([20, 19, 18, 17, 16, 15, 'Bull (B)'].includes(target) ? 'text-slate-400 opacity-50' : 'text-slate-100'),
+                                            ['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)
+                                                ? (isCurrentBowTieTarget(target) ? 'cursor-not-allowed' : 'text-slate-400 opacity-50 cursor-not-allowed')
+                                                : ''
                                         ]"
                                         x-text="target"
                                     ></button>
@@ -421,7 +427,7 @@
                                     class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-black border border-yellow-200"
                                 >
                                     <div class="text-xl text-black">Single</div>
-                                    <div class="font-black text-6xl text-black" x-text="shanghaiRoundIndex + 1"></div>
+                                    <div class="font-black text-7xl text-black" x-text="shanghaiRoundIndex + 1"></div>
                                 </button>
                                 <!-- Double button -->
                                 <button
@@ -430,7 +436,7 @@
                                     class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-black border border-yellow-200"
                                 >
                                     <div class="text-xl text-black">Double</div>
-                                    <div class="font-black text-6xl text-black" x-text="'D' + (shanghaiRoundIndex + 1)"></div>
+                                    <div class="font-black text-7xl text-black" x-text="'D' + (shanghaiRoundIndex + 1)"></div>
                                 </button>
                                 <!-- Triple button -->
                                 <button
@@ -439,7 +445,7 @@
                                     class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-black border border-yellow-200"
                                 >
                                     <div class="text-xl text-black">Triple</div>
-                                    <div class="font-black text-6xl text-black" x-text="'T' + (shanghaiRoundIndex + 1)"></div>
+                                    <div class="font-black text-7xl text-black" x-text="'T' + (shanghaiRoundIndex + 1)"></div>
                                 </button>
                             </div>
 
@@ -720,6 +726,7 @@
                 undoStack: [],                     // Stack of game state snapshots for multi-level undo
                 fullscreenOptOut: false,           // Prevents auto-re-entering fullscreen after user clicks Exit
                 fullscreenListenersAttached: false,
+                touchButtonListenersAttached: false,
                 isFullscreen: false,               // Reactive flag tracking whether app is in fullscreen or standalone mode
 
                 /* ------------------------------------------------------------------
@@ -728,6 +735,7 @@
                 initApp() {
                     this.setupPlayerNames();
                     this.updateFullscreenState();
+                    this.initTouchButtonSupport();
                     const onFullscreenChange = () => this.updateFullscreenState();
                     document.addEventListener('fullscreenchange', onFullscreenChange);
                     document.addEventListener('webkitfullscreenchange', onFullscreenChange);
@@ -870,6 +878,93 @@
                     };
                     document.addEventListener('touchend', ensureFullscreenOnGesture, { capture: true, passive: true });
                     document.addEventListener('click', ensureFullscreenOnGesture, { capture: true, passive: true });
+                },
+
+                /**
+                 * Activates scoring buttons as a touch or pen pointer moves across them.
+                 * Native clicks remain responsible for mouse and keyboard interaction.
+                 */
+                initTouchButtonSupport() {
+                    if (this.touchButtonListenersAttached) return;
+                    this.touchButtonListenersAttached = true;
+
+                    let activeGesture = null;
+                    let pendingTouchClickButtons = new Set();
+                    let clickSuppressionTimeout = null;
+
+                    const getEnabledButtonAtPoint = (x, y) => {
+                        const element = document.elementFromPoint(x, y);
+                        const button = element && element.closest ? element.closest('button') : null;
+                        return button && button.closest('.game-board-area') && !button.disabled
+                            ? button
+                            : null;
+                    };
+
+                    const activateButton = (button, gesture) => {
+                        if (!button || button.disabled) return;
+                        gesture.activatedButtons.add(button);
+                        button.click();
+                    };
+
+                    document.addEventListener('pointerdown', (event) => {
+                        if ((event.pointerType !== 'touch' && event.pointerType !== 'pen') || event.isPrimary === false) return;
+                        if (!event.target || !event.target.closest || !event.target.closest('.game-board-area')) return;
+
+                        const button = getEnabledButtonAtPoint(event.clientX, event.clientY);
+                        activeGesture = {
+                            pointerId: event.pointerId,
+                            lastButton: button,
+                            activatedButtons: new Set()
+                        };
+                        activateButton(button, activeGesture);
+                    }, true);
+
+                    document.addEventListener('pointermove', (event) => {
+                        if (!activeGesture || event.pointerId !== activeGesture.pointerId) return;
+
+                        const button = getEnabledButtonAtPoint(event.clientX, event.clientY);
+                        if (button === activeGesture.lastButton) return;
+                        activeGesture.lastButton = button;
+                        activateButton(button, activeGesture);
+                    }, true);
+
+                    document.addEventListener('pointerup', (event) => {
+                        if (!activeGesture || event.pointerId !== activeGesture.pointerId) return;
+
+                        if (activeGesture.activatedButtons.size > 0) {
+                            pendingTouchClickButtons = new Set(activeGesture.activatedButtons);
+                            clearTimeout(clickSuppressionTimeout);
+                            clickSuppressionTimeout = setTimeout(() => {
+                                pendingTouchClickButtons.clear();
+                                clickSuppressionTimeout = null;
+                            }, 750);
+                        }
+                        activeGesture = null;
+                    }, true);
+
+                    document.addEventListener('pointercancel', (event) => {
+                        if (activeGesture && event.pointerId === activeGesture.pointerId) {
+                            activeGesture = null;
+                        }
+                    }, true);
+
+                    document.addEventListener('click', (event) => {
+                        if (event.detail === 0) return;
+                        const touchGenerated = event.pointerType === 'touch'
+                            || event.pointerType === 'pen'
+                            || (event.sourceCapabilities && event.sourceCapabilities.firesTouchEvents);
+                        if (event.pointerType && !touchGenerated) return;
+                        if (event.sourceCapabilities && !event.sourceCapabilities.firesTouchEvents) return;
+
+                        const button = event.target && event.target.closest ? event.target.closest('button') : null;
+                        if (!button || !pendingTouchClickButtons.has(button)) return;
+
+                        event.preventDefault();
+                        event.stopImmediatePropagation();
+                        pendingTouchClickButtons.clear();
+                        clearTimeout(clickSuppressionTimeout);
+                        clickSuppressionTimeout = null;
+                    }, true);
                 },
 
                 /* ------------------------------------------------------------------
@@ -1063,7 +1158,7 @@
                     if (this.isBowTieGameMode() || this.isShanghaiGameMode()) return 15;
                     if (this.isX01GameMode()) return 4;
                     if (this.isThreeWayCricketGameMode()) return 3;
-                    return 6;  // Standard Cricket: up to 6 players
+                    return 4;  // Standard Cricket: up to 4 players
                 },
 
                 /** Returns an array [1, 2, ..., max] for the player count selector */
@@ -1105,7 +1200,7 @@
                 /** Returns maximum allowed character length for player names */
                 getPlayerNameMaxLength() {
                     if (this.isBowTieGameMode()) return 5;
-                    return Number(this.playerCount) > 6 ? 2 : 5;
+                    return Number(this.playerCount) > 4 ? 3 : 5;
                 },
 
                 /**
@@ -1362,24 +1457,34 @@
                             p.shanghaiEliminated = true;
                             this.clearScoreFlash();
                             this.shanghaiMessage = `${p.name} missed target 8 — ELIMINATED!`;
-                            // In a 2-player game, if one player misses target 8, the other player wins
-                            if (this.players.length === 2) {
-                                const otherIdx = this.activePlayer === 0 ? 1 : 0;
-                                const other = this.players[otherIdx];
-                                if (!other.shanghaiEliminated) {
-                                    this.winMessage = `${other.name} WINS! Opponent missed target 8. Click New Match to start a new game.`;
-                                    this.isGameOver = true;
-                                    this.flashWinner(otherIdx);  // Flash winner's score in yellow for 5 seconds
-                                    this.saveUndoStateSnapshot();
-                                    return;
-                                }
-                            }
                         } else {
                             this.clearScoreFlash();
                         }
                     } else {
                         this.clearScoreFlash();
                         this.shanghaiMessage = '';
+                    }
+
+                    if (target === 8) {
+                        const remainingPlayers = this.players
+                            .map((player, index) => ({ player, index }))
+                            .filter(({ player }) => !player.shanghaiEliminated);
+                        if (remainingPlayers.length === 0) {
+                            this.winMessage = 'GAME OVER — All players were eliminated on target 8. Click New Match to start a new game.';
+                            this.isGameOver = true;
+                            return;
+                        }
+                        if (remainingPlayers.length === 1) {
+                            const winner = remainingPlayers[0];
+                            const winnerCompletedRound = winner.index < this.activePlayer ||
+                                (winner.index === this.activePlayer && !p.shanghaiEliminated);
+                            if (winnerCompletedRound) {
+                                this.winMessage = `${winner.player.name} WINS! All other players were eliminated on target 8. Click New Match to start a new game.`;
+                                this.isGameOver = true;
+                                this.flashWinner(winner.index);
+                                return;
+                            }
+                        }
                     }
 
                     // Reset per-turn tracking flags
