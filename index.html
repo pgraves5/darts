@@ -454,9 +454,15 @@
                                 <template x-for="i in [1,2,3]" :key="i">
                                     <div
                                         :class="i <= (players[activePlayer].shanghaiTurnDarts || 0) ? 'bg-red-500 border-red-400' : 'bg-slate-700 border-slate-500'"
-                                        class="w-14 h-14 rounded-full border-2 flex items-center justify-center text-2xl font-bold"
-                                        x-text="i"
-                                    ></div>
+                                        class="w-14 h-14 rounded-full border-2 flex flex-col items-center justify-center gap-0.5 font-bold"
+                                    >
+                                        <span class="text-xl leading-none" x-text="i"></span>
+                                        <span
+                                            x-show="getShanghaiDartHitLabel(i - 1) !== ''"
+                                            class="text-[10px] leading-none"
+                                            x-text="getShanghaiDartHitLabel(i - 1)"
+                                        ></span>
+                                    </div>
                                 </template>
                             </div>
 
@@ -1409,6 +1415,12 @@
                     }
                 },
 
+                /** Returns the selected button label for a Shanghai dart, if one was recorded */
+                getShanghaiDartHitLabel(dartIndex) {
+                    const hit = this.players[this.activePlayer]?.shanghaiTurnHits?.[dartIndex];
+                    return { single: 'Single', double: 'Double', triple: 'Triple', miss: 'Miss' }[hit] || '';
+                },
+
                 /**
                  * Submits the active player's Shanghai turn.
                  * Applies penalties for missing the target on rounds 3, 5, 8.
@@ -1465,6 +1477,10 @@
                         this.shanghaiMessage = '';
                     }
 
+                    // Clear the dart indicators for every submitted turn, including terminal round-8 outcomes.
+                    p.shanghaiTurnDarts = 0;
+                    p.shanghaiTurnHits = [];
+
                     if (target === 8) {
                         const remainingPlayers = this.players
                             .map((player, index) => ({ player, index }))
@@ -1486,10 +1502,6 @@
                             }
                         }
                     }
-
-                    // Reset per-turn tracking flags
-                    p.shanghaiTurnDarts = 0;
-                    p.shanghaiTurnHits = [];
 
                     this.advanceShanghaiTurn(true);
                 },
