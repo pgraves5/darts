@@ -257,7 +257,6 @@
                                 type="text"
                                 readonly
                                 :value="cricketRoundInput"
-                                placeholder="T20 D19 18"
                                 :class="isAndroidPhone() ? 'text-lg' : 'text-xl'"
                                 class="w-full rounded-md border border-slate-600 bg-slate-950 px-2.5 py-2 font-mono text-white placeholder:text-slate-500 outline-none"
                             />
@@ -301,8 +300,8 @@
                                         @click="if (!['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)) addBowTieRoundTarget(target)"
                                         :class="[
                                             'block w-full whitespace-nowrap rounded-md border border-slate-600 px-2 py-2 font-black hover:brightness-110 focus:outline-none active:scale-[0.98] bg-slate-700/90',
-                                            [20, 19, 18, 17, 16, 15].includes(target) ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl',
-                                            isCurrentBowTieTarget(target) ? 'bg-slate-900 text-red-500 border-red-400 shadow-[0_0_0_2px_rgba(254,202,202,0.9),0_0_16px_rgba(239,68,68,0.7)] ring-2 ring-red-200/90' : 'text-slate-100',
+                                            [20, 19, 18, 17, 16, 15].includes(target) ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl',
+                                            isCurrentBowTieTarget(target) ? 'bg-slate-900 text-white border-red-400 shadow-[0_0_0_2px_rgba(254,202,202,0.9),0_0_16px_rgba(239,68,68,0.7)] ring-2 ring-red-200/90' : 'text-slate-100',
                                             ['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target) ? 'opacity-50 cursor-not-allowed' : ''
                                         ]"
                                         x-text="target"
@@ -363,7 +362,6 @@
                                         x-model="bowTieRoundInput"
                                         @input="bowTieMessage = ''"
                                         @keydown.enter.prevent="submitBowTieTurn()"
-                                        placeholder="20 20 18"
                                         class="w-full rounded-md border border-slate-600 bg-slate-950 px-2.5 py-2 text-xl font-mono text-white placeholder:text-slate-500 focus:border-yellow-400 outline-none"
                                     />
                                 </div>
@@ -423,7 +421,7 @@
                                     class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-black border border-yellow-200"
                                 >
                                     <div class="text-xl text-black">Single</div>
-                                    <div class="font-black text-5xl text-black" x-text="shanghaiRoundIndex + 1"></div>
+                                    <div class="font-black text-6xl text-black" x-text="shanghaiRoundIndex + 1"></div>
                                 </button>
                                 <!-- Double button -->
                                 <button
@@ -432,7 +430,7 @@
                                     class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-black border border-yellow-200"
                                 >
                                     <div class="text-xl text-black">Double</div>
-                                    <div class="font-black text-5xl text-black" x-text="'D' + (shanghaiRoundIndex + 1)"></div>
+                                    <div class="font-black text-6xl text-black" x-text="'D' + (shanghaiRoundIndex + 1)"></div>
                                 </button>
                                 <!-- Triple button -->
                                 <button
@@ -441,7 +439,7 @@
                                     class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-black border border-yellow-200"
                                 >
                                     <div class="text-xl text-black">Triple</div>
-                                    <div class="font-black text-5xl text-black" x-text="'T' + (shanghaiRoundIndex + 1)"></div>
+                                    <div class="font-black text-6xl text-black" x-text="'T' + (shanghaiRoundIndex + 1)"></div>
                                 </button>
                             </div>
 
@@ -509,7 +507,7 @@
                                 <button @click="pressKey('4')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">4</button>
                                 <button @click="pressKey('5')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">5</button>
                                 <button @click="pressKey('6')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">6</button>
-                                <button @click="undo()" class="keypad-btn bg-yellow-600 hover:bg-yellow-500 text-3xl font-bold py-2.5 rounded-lg text-yellow-50">UNDO</button>
+                                <button @click="submitX01()" :disabled="isGameOver || winMessage !== ''" class="keypad-btn bg-green-600 hover:bg-green-500 font-bold py-2.5 rounded-lg text-3xl shadow transition-colors disabled:opacity-40">ENTER</button>
 
                                 <button @click="pressKey('7')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">7</button>
                                 <button @click="pressKey('8')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">8</button>
@@ -523,7 +521,7 @@
 
                                 <button @click="setScore(0)" :disabled="isGameOver" class="keypad-btn bg-yellow-600/80 hover:bg-yellow-500 text-3xl font-bold py-2.5 rounded-lg text-yellow-50 disabled:opacity-40">MISS</button>
                                 <button @click="bustTurn()" :disabled="isGameOver" class="keypad-btn bg-red-700/80 hover:bg-red-600 text-3xl font-bold py-2.5 rounded-lg text-red-50 disabled:opacity-40">BUST</button>
-                                <button @click="submitX01()" :disabled="isGameOver || winMessage !== ''" class="keypad-btn bg-green-600 hover:bg-green-500 font-bold py-2.5 rounded-lg text-3xl shadow transition-colors disabled:opacity-40">ENTER</button>
+                                <button @click="undo()" class="keypad-btn bg-yellow-600 hover:bg-yellow-500 text-3xl font-bold py-2.5 rounded-lg text-yellow-50">UNDO</button>
                                 <div class="keypad-btn"></div>
 
                                 <!-- X01 Message Line - displays messages in row after ENTER, persists until another button is clicked -->
@@ -2129,7 +2127,8 @@
                 /**
                  * Records a hit on a Cricket target for the active player.
                  * Enforces:
-                 * 1. Closed-for-game check: If all players have closed the number, no points can be scored.
+                 * 1. Closed-for-game check: If all players have closed the number, no points can be scored,
+                 *    except Bulls in 3-Way Cricket, which remain scoreable.
                  *    The click does NOT count as a dart and displays an alert in red font above UNDO and ENTER.
                  * 2. Turn darts limit check: A player cannot exceed 3 darts per turn.
                  * 3. Valid hit: Saves undo state, increments marks and turn darts.
@@ -2142,20 +2141,22 @@
                     if (!p) return;
 
                     const otherPlayers = this.players.filter((_, idx) => idx !== playerIndex);
-                    // In 3-Way Cricket, when a player has closed a number target, other players can NOT score on that target.
+                    // In 3-Way Cricket, when a player has closed a non-Bull target, other players can NOT score on it.
+                    // Bulls remain scoreable regardless of how many players have closed them.
                     // Therefore, active player can only score points if NO other player has closed it (all opponents < 3 marks).
                     // In Standard 2-player Cricket, player scores if the opponent has < 3 marks.
                     // Only the first user to close a target can get extra points,
                     // and only while ALL other users do not have that target closed.
-                    const canScore = otherPlayers.every((opp) => (opp.marks[target] || 0) < 3);
+                    const isThreeWayBull = this.isThreeWayCricketGameMode() && target === 'B';
+                    const canScore = isThreeWayBull || otherPlayers.every((opp) => (opp.marks[target] || 0) < 3);
 
                     // 1. Closed target check:
                     // A target click cannot score points or add marks if:
                     // a) Every player in the match has at least 3 marks on this target (closed for the game), OR
                     // b) The active player already has >= 3 marks AND cannot score points on it
                     //    (e.g. in 3-Way Cricket another player has closed it).
-                    // Instead of counting this click as a dart, notify the player above UNDO/ENTER in red font.
-                    const isClosedForGame = this.players.length > 0 && this.players.every((player) => (player.marks[target] || 0) >= 3);
+                    // For a closed non-Bull target, the click does not count as a dart and shows a warning.
+                    const isClosedForGame = !isThreeWayBull && this.players.length > 0 && this.players.every((player) => (player.marks[target] || 0) >= 3);
                     const isClosedForActivePlayer = (p.marks[target] || 0) >= 3 && !canScore;
 
                     if (isClosedForGame || isClosedForActivePlayer) {
@@ -2189,8 +2190,8 @@
                     // 4. Scoring logic (for ALL Cricket games):
                     // In Cricket, a player scores points for any marks earned beyond 3 IF scoring is permitted:
                     // - Standard Cricket: At least one opponent has not yet closed the target (< 3 marks).
-                    // - 3-Way Cricket: When a player has closed a target, other players can NOT score on that target
-                    //   (a player can only score points on extra hits if no other player has closed it).
+                    // - 3-Way Cricket: When a player has closed a non-Bull target, other players can NOT score on it.
+                    //   Bulls remain scoreable after any player closes them.
                     // Once earned, points are permanently kept and NEVER wiped out when an opponent closes
                     // the target later. Scores are only rolled back when UNDO is clicked.
                     if (canScore) {
