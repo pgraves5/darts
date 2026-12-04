@@ -456,7 +456,7 @@
                                         :class="i <= (players[activePlayer].shanghaiTurnDarts || 0) ? 'bg-red-500 border-red-400' : 'bg-slate-700 border-slate-500'"
                                         class="w-14 h-14 rounded-full border-2 flex flex-col items-center justify-center gap-0.5 font-bold"
                                     >
-                                        <span class="text-xl leading-none" x-text="i"></span>
+                                        <span class="text-3xl leading-none" x-text="i"></span>
                                         <span
                                             x-show="getShanghaiDartHitLabel(i - 1) !== ''"
                                             class="text-[10px] leading-none"
@@ -1161,7 +1161,7 @@
 
                 /** Returns maximum allowed players for the current game mode */
                 getMaxPlayerCount() {
-                    if (this.isBowTieGameMode() || this.isShanghaiGameMode()) return 15;
+                    if (this.isBowTieGameMode() || this.isShanghaiGameMode()) return 16;
                     if (this.isX01GameMode()) return 4;
                     if (this.isThreeWayCricketGameMode()) return 3;
                     return 4;  // Standard Cricket: up to 4 players
