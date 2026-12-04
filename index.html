@@ -190,7 +190,7 @@
                             <div :class="(activePlayer === index ? 'font-black' : 'font-normal') + (isX01GameMode() ? ' text-6xl my-0.5' : (isCricketGameMode() ? (isAndroidPhone() ? ' text-4xl my-0.5' : ' text-[3.5rem] my-0.5') : ' text-[44px] my-1')) + (flashingPlayerIndexes.includes(index) ? ' text-yellow-400 score-flash' : ' text-white')" x-text="isX01GameMode() ? player.score : player.cricketScore"></div>
                             <!-- 3-Dart Running Average & Last Turn Score (X01 games only; scaled 20%) -->
                             <template x-if="isX01GameMode()">
-                                <div class="text-xs text-slate-300">Avg: <span class="font-bold" x-text="getPlayerAvg(index)"></span> <span class="mx-1 text-slate-500">|</span> Last: <span class="font-bold text-slate-100" x-text="getPlayerLastTurnScore(index)"></span></div>
+                                <div class="text-[18px] text-slate-300">Avg: <span class="font-bold" x-text="getPlayerAvg(index)"></span> <span class="mx-1 text-slate-500">|</span> Last: <span class="font-bold text-slate-100" x-text="getPlayerLastTurnScore(index)"></span></div>
                             </template>
                         </div>
                     </template>
@@ -204,7 +204,7 @@
                      Suggests 1- and 2-dart outs below 41 and includes 3-dart routes from 41 to 170 -->
                 <template x-if="isX01GameMode()">
                     <div class="text-center mb-1">
-                        <div class="mt-0.5 text-lg text-slate-200" x-show="checkoutInfo().oneDart || checkoutInfo().twoDart || checkoutInfo().threeDart" x-text="`${checkoutInfo().oneDart ? '1 Dart: ' + checkoutInfo().oneDart : ''}${checkoutInfo().oneDart && (checkoutInfo().twoDart || checkoutInfo().threeDart) ? '   ---   ' : ''}${checkoutInfo().twoDart ? '2 Dart: ' + checkoutInfo().twoDart : ''}${checkoutInfo().twoDart && checkoutInfo().threeDart ? '   ---   ' : ''}${checkoutInfo().threeDart ? '3 Dart: ' + checkoutInfo().threeDart : ''}`"></div>
+                        <div class="mt-0.5 text-xl text-slate-200" x-show="checkoutInfo().oneDart || checkoutInfo().twoDart || checkoutInfo().threeDart" x-text="`${checkoutInfo().oneDart ? '1 Dart: ' + checkoutInfo().oneDart : ''}${checkoutInfo().oneDart && (checkoutInfo().twoDart || checkoutInfo().threeDart) ? '   ---   ' : ''}${checkoutInfo().twoDart ? '2 Dart: ' + checkoutInfo().twoDart : ''}${checkoutInfo().twoDart && checkoutInfo().threeDart ? '   ---   ' : ''}${checkoutInfo().threeDart ? '3 Dart: ' + checkoutInfo().threeDart : ''}`"></div>
                     </div>
                 </template>
 
@@ -291,7 +291,7 @@
                         </div>
 
                         <div class="mt-2.5 grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 items-start">
-                            <!-- Left Column: 12 BowTie targets; the active target uses bright red text on a dark background -->
+                            <!-- Left Column: 12 BowTie targets; the active target uses the active-player red fill -->
                             <div class="flex flex-col gap-1.5 w-fit rounded-lg border border-slate-700 bg-slate-900/50 p-2">
                                 <div class="px-1 text-[11px] uppercase tracking-[0.18em] text-slate-400">TARGETS</div>
                                 <template x-for="(target, index) in [
@@ -303,9 +303,9 @@
                                         :disabled="isGameOver || ['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)"
                                         @click="if (!['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)) addBowTieRoundTarget(target)"
                                         :class="[
-                                            'block w-full whitespace-nowrap rounded-md border border-slate-600 px-2 py-2 font-black hover:brightness-110 focus:outline-none active:scale-[0.98] bg-slate-700/90',
+                                            'block w-full whitespace-nowrap rounded-md border border-slate-600 px-2 py-2 font-black hover:brightness-110 focus:outline-none active:scale-[0.98]',
                                             [20, 19, 18, 17, 16, 15].includes(target) ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl',
-                                            isCurrentBowTieTarget(target) ? 'bg-slate-900 text-white border-red-400 shadow-[0_0_0_2px_rgba(254,202,202,0.9),0_0_16px_rgba(239,68,68,0.7)] ring-2 ring-red-200/90' : ([20, 19, 18, 17, 16, 15, 'Bull (B)'].includes(target) ? 'text-slate-400 opacity-50' : 'text-slate-100'),
+                                            isCurrentBowTieTarget(target) ? 'bg-red-500/30 text-white border-red-400 shadow-[0_0_0_2px_rgba(254,202,202,0.9),0_0_16px_rgba(239,68,68,0.7)] ring-2 ring-red-200/90' : ([20, 19, 18, 17, 16, 15, 'Bull (B)'].includes(target) ? 'bg-slate-700/90 text-slate-400 opacity-50' : 'bg-slate-700/90 text-slate-100'),
                                             ['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)
                                                 ? (isCurrentBowTieTarget(target) ? 'cursor-not-allowed' : 'text-slate-400 opacity-50 cursor-not-allowed')
                                                 : ''
@@ -486,9 +486,9 @@
                      Displays current entered score expression, turn total, and new remaining score preview -->
                 <template x-if="!isCricketGameMode() && !isBowTieGameMode() && !isShanghaiGameMode()">
                     <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-2 sm:p-2.5 w-full max-w-4xl text-center shadow-inner">
-                        <div class="text-2xl text-slate-400 uppercase mb-0.5">Current Turn Score</div>
+                        <div class="text-xl text-slate-400 uppercase mb-0.5">Current Turn Score</div>
                         <!-- Current unsubmitted turn score expression (scaled 20%) -->
-                        <div class="text-7xl font-mono font-black text-red-500 tracking-widest leading-none my-1" x-text="currentTurnScore || '0'"></div>
+                        <div class="text-4xl font-mono font-black text-red-500 tracking-widest leading-none my-1" x-text="currentTurnScore || '0'"></div>
                         <!-- Turn Total and New Score Preview Boxes (scaled 20%) -->
                         <div class="mt-1.5 grid grid-cols-2 gap-1.5 text-left">
                             <div class="bg-slate-900/60 rounded-lg p-2.5">
