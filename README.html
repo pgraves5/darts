@@ -69,7 +69,7 @@
     <div class="wrap">
         <header>
             <h1>Darts Games Scoreboard</h1>
-            <div class="subtitle">Rules &amp; Game Guide &mdash; X01 &bull; Cricket &bull; BowTie &bull; Shanghai</div>
+            <div class="subtitle">Rules &amp; Game Guide &mdash; X01 &bull; Standard &amp; 3-Way Cricket &bull; BowTie &bull; Shanghai</div>
         </header>
 
         <p>A responsive, browser-based darts scoreboard application supporting <strong>X01 Games</strong> (601, 501, 401, 301, 201, 101), <strong>Standard Cricket</strong>, <strong>3-Way Cricket</strong>, <strong>BowTie</strong>, and <strong>Shanghai</strong>. Open <code>index.html</code> directly in any modern desktop, tablet, or mobile browser to play.</p>
@@ -77,14 +77,14 @@
         <div class="toc">
             <h2>Table of Contents</h2>
             <ol>
-                <li><a href="#match-setup--navigation">1. Match Setup &amp; Navigation</a></li>
-                <li><a href="#universal-rules">2. Universal Rules &amp; Controls Across All Games</a></li>
-                <li><a href="#x01-games">3. X01 Games (601, 501, 401, 301, 201, 101)</a></li>
-                <li><a href="#standard-cricket">4. Standard Cricket (2 Players)</a></li>
-                <li><a href="#3-way-cricket">5. 3-Way Cricket (3 Players)</a></li>
-                <li><a href="#bowtie">6. BowTie (1&ndash;15 Players)</a></li>
-                <li><a href="#shanghai">7. Shanghai (1&ndash;15 Players)</a></li>
-                <li><a href="#keyboard-shortcuts">8. Keyboard &amp; Input Shortcuts</a></li>
+                <li><a href="#match-setup--navigation">Match Setup &amp; Navigation</a></li>
+                <li><a href="#universal-rules">Universal Rules &amp; Controls Across All Games</a></li>
+                <li><a href="#x01-games">X01 Games (601, 501, 401, 301, 201, 101)</a></li>
+                <li><a href="#standard-cricket">Standard Cricket (1&ndash;4 Players)</a></li>
+                <li><a href="#3-way-cricket">3-Way Cricket (3 Players)</a></li>
+                <li><a href="#bowtie">BowTie (1&ndash;16 Players)</a></li>
+                <li><a href="#shanghai">Shanghai (1&ndash;16 Players)</a></li>
+                <li><a href="#keyboard-shortcuts">Keyboard &amp; Input Shortcuts</a></li>
             </ol>
         </div>
 
@@ -97,10 +97,10 @@
                 <ul>
                     <li>Selecting an X01 game (601, 501, 401, 301) defaults to <strong>2 Players</strong> (supports 1&ndash;4 players).</li>
                     <li>Selecting 201 or 101 defaults to <strong>1 Player</strong> (supports 1&ndash;4 players).</li>
-                    <li>Selecting Standard Cricket defaults to <strong>2 Players</strong> (fixed at 2).</li>
+                    <li>Selecting Standard Cricket defaults to <strong>2 Players</strong> (supports 1&ndash;4 players).</li>
                     <li>Selecting 3-Way Cricket defaults to <strong>3 Players</strong> (fixed at 3).</li>
-                    <li>Selecting BowTie defaults to <strong>2 Players</strong> (supports 1&ndash;15 players).</li>
-                    <li>Selecting Shanghai defaults to <strong>2 Players</strong> (supports 1&ndash;15 players).</li>
+                    <li>Selecting BowTie defaults to <strong>2 Players</strong> (supports 1&ndash;16 players).</li>
+                    <li>Selecting Shanghai defaults to <strong>2 Players</strong> (supports 1&ndash;16 players).</li>
                 </ul>
             </li>
             <li><strong>Player Name Defaults</strong>:
@@ -108,32 +108,31 @@
                     <li>Selecting a new <strong>Game Mode</strong> automatically resets player names back to their defaults (<code>P1</code>, <code>P2</code>, <code>P3</code>, etc.).</li>
                     <li>Players can customize names prior to starting the match.</li>
                     <li>Names are automatically sanitized to uppercase alphanumeric characters.</li>
-                    <li>Name length limits: up to 5 characters, or 2 characters when a game has more than 6 players.</li>
+                    <li>Name length limits: up to 5 characters in BowTie and games with up to 4 players; 3 characters in other games with 5 or more players.</li>
                 </ul>
             </li>
             <li><strong>Starting Mode (X01 Only)</strong>: Choose between <strong>Straight-in</strong> (score counts immediately) and <strong>Double-in</strong> (must hit a double to begin scoring).</li>
+            <li><strong>3-Way Cricket Rules</strong>: Choose <strong>Standard</strong> (3 marks to close) or <strong>Double-Out</strong> (6 marks to close and begin scoring). Standard is selected by default.</li>
             <li>Select <strong>START MATCH</strong> to begin live scoring.</li>
         </ol>
 
         <h3>In-Match Navigation</h3>
         <ul>
-            <li><strong>Header Title</strong>: Dynamically displays the active game mode and rule set (e.g. <code>501 - Double-in</code> or <code>Shanghai - Round 1 (Target: 1)</code>).</li>
+            <li><strong>Header Title</strong>: Dynamically displays the active game mode and rule set (e.g. <code>501 - Double-in</code>, <code>3-Way Cricket - Standard</code>, or <code>3-Way Cricket - Double-Out</code>).</li>
             <li><strong>HELP Button</strong>: Located in the top header bar next to New Match. Selecting <strong>HELP</strong> opens this guide (<code>README.html</code>) in a new tab for instant access to game rules and match mechanics.</li>
             <li><strong>New Match</strong>: Located at the top right of the header bar. Selecting <strong>New Match</strong> returns to the setup screen at any time to configure and launch a fresh match.</li>
             <li><strong>Reload</strong>: Refreshes the current page.</li>
-            <li><strong>Enhanced High-Visibility Displays</strong>: All scoreboards, target matrices, player cards, average displays, and keypad controls are scaled up by 20% with high-contrast typography for optimal readability across phones, tablets, and large screens.</li>
+            <li><strong>Enhanced High-Visibility Displays</strong>: All scoreboards, target matrices, player cards, average displays, and keypad controls are scaled up with high-contrast typography for optimal readability across phones, tablets, and large screens.</li>
         </ul>
 
         <h2 id="universal-rules">2. Universal Rules &amp; Controls Across All Games</h2>
 
-        <h3>Maximum Turn Score Guard (The 180 Rule)</h3>
+        <h3>Turn Score Limits</h3>
         <ul>
             <li>In standard darts, the maximum possible score with 3 darts in a single turn is <strong>180</strong> (three Triple 20s).</li>
-            <li>Across all game types (X01, BowTie, etc.), entering any turn score greater than 180 is blocked.</li>
-            <li>The app displays an alert in bold red font:
-                <blockquote>&ldquo;The max score is 180, please correct the score and try ENTER again&rdquo;</blockquote>
-            </li>
-            <li>The entered score is <strong>not</strong> automatically capped or recorded as 180. The user&rsquo;s input remains in the entry field so they can correct it using <code>Del</code> or the keypad and press <code>ENTER</code> again.</li>
+            <li><strong>X01</strong> rejects turn scores above 180. <strong>BowTie</strong> enforces a round-specific limit: 9 times the target for numbered rounds (e.g. 180 in round 20), 150 for Bull, and 180 for other rounds.</li>
+            <li>An over-limit entry is rejected with a bold red alert showing the applicable limit; X01 also identifies the entry as a bust.</li>
+            <li>The entered score is <strong>not</strong> automatically capped or recorded at the limit. The input remains available for correction with <strong>Delete</strong> or the keypad.</li>
         </ul>
 
         <h3>Multi-Level Undo</h3>
@@ -148,6 +147,7 @@
             <li>The current player's name is displayed in <strong>YELLOW</strong> on their score card/score box so it is immediately obvious whose turn it is.</li>
             <li>When <strong>ENTER</strong> is hit to submit the turn, the previous player's name returns to white and the next player's name turns yellow automatically.</li>
             <li>Applies to all game modes: X01, Standard Cricket, 3-Way Cricket, BowTie, and Shanghai.</li>
+            <li>In BowTie and Shanghai, selecting a player&rsquo;s scorecard starts score correction: the selected total turns red, <strong>ENTER</strong> replaces it with the entered total, and <strong>MISS</strong> sets it to zero. The game returns to the player who was active before correction.</li>
         </ul>
 
         <h2 id="x01-games">3. X01 Games (601, 501, 401, 301, 201, 101)</h2>
@@ -184,17 +184,18 @@
         <ul>
             <li><strong>Numeric Keypad (0&ndash;9)</strong>: Enter turn scores directly.</li>
             <li><strong>Arithmetic Operators (<code>+</code>, <code>*</code>)</strong>: Enter multi-dart formulas, e.g. <code>20*3 + 19</code> or <code>60+60+20</code>.</li>
-            <li><strong>Del</strong>: Deletes the last entered character.</li>
-            <li><strong>MISS</strong>: Quick-enters a score of 0.</li>
+            <li><strong>Delete</strong>: Deletes the last entered character.</li>
+            <li><strong>MISS/ENTER</strong>: The submit button shows <strong>MISS</strong> while the turn score is zero, then changes to <strong>ENTER</strong> once scoring begins. Selecting it with no score records a zero-point turn. There is no separate MISS button.</li>
             <li><strong>BUST</strong>: Manually records a bust for the active player.</li>
+            <li><strong>BUST/UNDO Placement</strong>: These buttons are positioned below the <strong>0</strong> and <strong>&times;</strong> keys, respectively.</li>
             <li><strong>Quick Preset Buttons</strong>: One-tap buttons for common turn scores: <code>26</code>, <code>41</code>, <code>45</code>, <code>60</code>, <code>81</code>, and <code>100</code>.</li>
             <li><strong>ENTER</strong>: Submits the turn, applies bust checks and the max score guard (&gt; 180), and advances to the next player.</li>
         </ul>
 
-        <h2 id="standard-cricket">4. Standard Cricket (2 Players)</h2>
+        <h2 id="standard-cricket">4. Standard Cricket (1&ndash;4 Players)</h2>
 
         <h3>Objective</h3>
-        <p>Close all designated targets and accumulate a point total equal to or higher than the opponent. The first player to close all targets with equal or greater points wins the match.</p>
+        <p>Close all designated targets and accumulate a point total equal to or higher than every opponent. The first player to close all targets with equal or greater points than every opponent wins the match.</p>
 
         <h3>Targets &amp; Markings</h3>
         <p>The 7 active targets are <strong>20, 19, 18, 17, 16, 15, and Bullseye (B)</strong>.</p>
@@ -209,15 +210,16 @@
         <h3>Scoring Points &amp; Permanent Score Rule</h3>
         <ul>
             <li>A target is <strong>closed</strong> for a player once they earn <strong>3 marks</strong>.</li>
-            <li>Once a player has closed a target, any subsequent hits they land on that target award points (face value per mark; Bull awards 25 points per mark) <strong>as long as the opponent has not closed it</strong>.</li>
-            <li><strong>Permanent Score Guarantee</strong>: Points earned on open targets are <strong>permanently kept</strong>. When an opponent subsequently closes that target, the first player stops earning <em>new</em> points on it, but their previously scored points are <strong>never</strong> wiped out or reset to zero. Scores are only adjusted if <strong>UNDO</strong> is clicked.</li>
+            <li>Once a player has closed a target, subsequent hits award points (face value per mark; Bull awards 25 points per mark) only while <strong>all other players have not closed it</strong>.</li>
+            <li><strong>Permanent Score Guarantee</strong>: Points earned on open targets are <strong>permanently kept</strong>. When another player subsequently closes that target, the first player stops earning <em>new</em> points on it, but previously scored points are <strong>never</strong> wiped out or reset to zero. Scores are only adjusted if <strong>UNDO</strong> is clicked.</li>
         </ul>
 
         <h3>Closed-for-Game Rule</h3>
         <ul>
-            <li>A target becomes <strong>closed for the game</strong> when <strong>both players have earned 3 or more marks on it</strong>.</li>
-            <li>Once closed for the game, neither player can score points on that number.</li>
-            <li>If a player clicks on a target that has already been closed for the game:
+            <li>A target becomes <strong>closed for the game</strong> when <strong>all players have earned 3 or more marks on it</strong>.</li>
+            <li>Once closed for the game, no player can score points on that number.</li>
+            <li>The target&rsquo;s T, single, and D controls are grayed out and disabled once all players have closed it.</li>
+            <li>Closed target controls are disabled. If a target attempt is rejected by the closed-target guard:
                 <ul>
                     <li>The click does <strong>not</strong> count as a dart (turn darts do not increment).</li>
                     <li>No marks or scores are altered.</li>
@@ -234,6 +236,7 @@
             <li>Up to 3 darts may be recorded per turn. If a player attempts a 4th hit, the app prompts: <code>&quot;3 dart hits recorded, click on UNDO or ENTER to continue&quot;</code>.</li>
             <li>Use the <strong>T</strong> (Triple), <strong>Target</strong> (Single), and <strong>D</strong> (Double) buttons in each target row to record hits.</li>
             <li><strong>UNDO</strong>: Reverts the last recorded hit and its associated points.</li>
+            <li>The turn submit button shows <strong>MISS</strong> until a hit is recorded, then changes to <strong>ENTER</strong>; selecting <strong>MISS</strong> submits the turn without a hit.</li>
             <li><strong>ENTER</strong>: Finalizes the 3-dart turn and passes the turn to the next player.</li>
             <li>The <strong>Score for round</strong> input box (e.g. <code>T20 D19 18</code>) and its label are enlarged (<strong>2 sizes larger</strong>) for easy readability.</li>
             <li>The alert line reserves spacing (<code>&nbsp;</code>) so the UNDO and ENTER buttons remain large and never squish under the board.</li>
@@ -242,31 +245,28 @@
         <h2 id="3-way-cricket">5. 3-Way Cricket (3 Players)</h2>
 
         <h3>Objective</h3>
-        <p>A 3-player version of Cricket using the same targets (20, 19, 18, 17, 16, 15, and Bull). Players race to close all targets while accumulating the highest score.</p>
+        <p>A 3-player version of Cricket using the same targets (20, 19, 18, 17, 16, 15, and Bull). Choose <strong>Standard</strong> or <strong>Double-Out</strong> at match setup; the selection is also shown in the scoreboard title.</p>
 
         <h3>Rules &amp; Mechanics</h3>
         <ul>
-            <li><strong>Marks &amp; Closing</strong>: Each player earns marks individually (1 = <code>/</code>, 2 = <code>X</code>, 3 = <code>⨷</code>). A target is closed for a player once they accumulate 3 marks.</li>
+            <li><strong>Standard</strong>: A player closes a target at 3 marks and can score on it after that, subject to the exclusive-closer rule below.</li>
+            <li><strong>Double-Out</strong>: A player must earn 6 marks on a target before it closes and scoring can begin. The mark display shows at most two closed-circle symbols; extra scoring marks add points without adding more circles.</li>
             <li><strong>Scoring Points (Exclusive Closer Rule)</strong>:
                 <ul>
-                    <li><strong>When a player has closed a number target, other players can NOT score on that same target</strong>.</li>
-                    <li>A player can only score points for additional marks beyond 3 if <strong>no other player has closed that target</strong> (both opponents have &lt; 3 marks).</li>
-                    <li>Once any opponent closes that target, no player can score further points on it.</li>
-                    <li>Points once earned remain permanently in the player&rsquo;s total and are never wiped out or reduced when another player closes the target later.</li>
+                    <li>For number targets, only the player who closes first may score beyond the closing threshold, and only while <strong>both opponents</strong> have not closed that target.</li>
+                    <li>Bulls remain scoreable in 3-Way Cricket regardless of other players&rsquo; marks.</li>
+                    <li>Points once earned remain in the player&rsquo;s total even after another player closes the target.</li>
                 </ul>
             </li>
-            <li><strong>Closed-for-Game &amp; Dart Protection</strong>:
-                <ul>
-                    <li>A target is closed for scoring once another player has closed it. If a player already has 3 marks on a target and can no longer score points on it (or when all three players have closed it), clicking on that target does <strong>not</strong> count as a dart and displays:
-                        <blockquote>&ldquo;# is already closed, select UNDO or ENTER or another number to continue&rdquo;</blockquote>
-                    </li>
-                    <li>Any player who has not yet closed the target (&lt; 3 marks) can still hit it to earn marks toward closing that target on their board.</li>
-                </ul>
+            <li><strong>Disabled Targets</strong>: Number-target controls are grayed out for the current player when that player and at least one opponent have closed the target, or when all players have closed it. A player who has not yet closed it can still add marks; controls are evaluated again on the next player&rsquo;s turn.</li>
+            <li><strong>Closed Target Feedback</strong>: A target attempt rejected by the closed-target guard does not count as a dart and displays:
+                <blockquote>&ldquo;# is already closed, select UNDO or ENTER or another number to continue&rdquo;</blockquote>
             </li>
-            <li><strong>Winning</strong>: The game ends when all targets are closed by all players (or when the leader has closed all numbers with the highest score). The player with the highest total points wins.</li>
+            <li>The Cricket turn submit button shows <strong>MISS</strong> until a hit is recorded, then changes to <strong>ENTER</strong>; selecting <strong>MISS</strong> submits the turn without a hit.</li>
+            <li><strong>Winning</strong>: A player wins after closing all targets and reaching at least the score of every opponent. The player with the highest total points wins.</li>
         </ul>
 
-        <h2 id="bowtie">6. BowTie (1&ndash;15 Players)</h2>
+        <h2 id="bowtie">6. BowTie (1&ndash;16 Players)</h2>
 
         <h3>Objective</h3>
         <p>Navigate through a sequence of <strong>12 specific target rounds</strong>. Players aim to maximize their score while avoiding the <strong>Halving Penalty</strong>.</p>
@@ -276,10 +276,10 @@
             <li><strong>Free</strong>: Any dart that hits the board scores face value. If no dart hits a scoring segment, the player&rsquo;s score is halved.</li>
             <li><strong>20</strong>: Only hits on segment 20 (single, double, or treble) score points.</li>
             <li><strong>19</strong>: Only hits on segment 19 score points.</li>
-            <li><strong>Treble (T)</strong>: The entered round total must be positive and <strong>divisible by 3</strong>.</li>
+            <li><strong>Double (D)</strong>: The entered round total must be positive and <strong>divisible by 2</strong>.</li>
             <li><strong>18</strong>: Only hits on segment 18 score points.</li>
             <li><strong>17</strong>: Only hits on segment 17 score points.</li>
-            <li><strong>Double (D)</strong>: The entered round total must be positive and <strong>divisible by 2</strong>.</li>
+            <li><strong>Treble (T)</strong>: The entered round total must be positive and <strong>divisible by 3</strong>.</li>
             <li><strong>16</strong>: Only hits on segment 16 score points.</li>
             <li><strong>15</strong>: Only hits on segment 15 score points.</li>
             <li><strong>3 Color</strong>: Any positive entered round total qualifies.</li>
@@ -295,28 +295,30 @@
         <h3>Controls &amp; Input</h3>
         <ul>
             <li><strong>Active Round Indicator</strong>: The current round is highlighted in red on the left-hand TARGETS list.</li>
-            <li><strong>Target Quick-Add</strong>: Clicking buttons 20&ndash;15 or Bull in the left targets list automatically appends the target value to the round input.</li>
+            <li><strong>Target Quick-Add</strong>: Clicking buttons 20&ndash;15 or Bull in the left targets list appends the target value to the round input, adding <code> + </code> when there is already an entry.</li>
             <li><strong>Score for Round Input</strong>: The <strong>Score for round</strong> label and input text are enlarged (<strong>2 sizes larger</strong>) for easy readability. Enter scores as total points (e.g. <code>60</code>), space/comma separated hits (<code>20 20 18</code>), or multiplication expressions (<code>20*3</code>).</li>
             <li><strong>Target Round Validation</strong>: For rounds 20&ndash;15 and Bull, entries containing <code>+</code>, <code>*</code>, or <code>x</code> are accepted only when every calculated entry is divisible by that round&rsquo;s target value (25 for Bull).</li>
             <li><strong>Numeric Keypad</strong>:
                 <ul>
                     <li>Standard 0&ndash;9 keypad with arithmetic operators (<code>+</code>, <code>×</code>).</li>
-                    <li>Column 4 contains <strong>Del</strong> (Row 1), <strong>CLEAR</strong> (Row 2), and <strong>UNDO</strong> (Row 3).</li>
-                    <li>Redundant UNDO buttons next to ENTER have been eliminated, providing a clean, full-width <strong>ENTER</strong> button.</li>
+                    <li>Column 4 contains <strong>Delete</strong> (Row 1), <strong>CLEAR</strong> (Row 2), <strong>UNDO</strong> (Row 3), and <strong>ENTER/MISS</strong> (Row 4, in the former SPACE position).</li>
+                    <li>The submit button shows <strong>MISS</strong> until a score is recorded, then changes to <strong>ENTER</strong>. No SPACE button is used.</li>
                 </ul>
             </li>
             <li><strong>Max Score Limit</strong>: A turn is capped at 9 times the target for rounds 20&ndash;15 (for example, 180 in round 20); Bull is capped at 150 and other rounds at 180. Higher totals are rejected with a max-score message.</li>
             <li><strong>Winning</strong>: After all players have completed Round 12 (Bull), the player with the highest overall BowTie score is declared the winner.</li>
+            <li><strong>Score Correction</strong>: Select a player&rsquo;s scorecard to replace their total. The selected score turns red and a prompt names the player; enter the replacement and choose <strong>ENTER</strong>, or choose <strong>MISS</strong> to set it to zero. The active player returns to the one who was taking a turn before correction.</li>
+            <li><strong>Recap</strong>: The indigo <strong>Recap</strong> button beside the player/round heading opens a per-target breakdown of each player&rsquo;s points and running total. The first target shows only its bold total; later targets show points in regular text with the bold, indented total below. A total is highlighted red for a zero-point target only when the previous total was above zero.</li>
         </ul>
 
-        <h2 id="shanghai">7. Shanghai (1&ndash;15 Players)</h2>
+        <h2 id="shanghai">7. Shanghai (1&ndash;16 Players)</h2>
 
         <h3>Objective</h3>
         <p>Shanghai is a fast-paced dart game where players throw three darts per round at a single target number, moving sequentially from 1 through 10. You can win either by having the highest total score at the end of the final round, or by ending the game immediately with an instant-win &ldquo;Shanghai&rdquo; on any single turn.</p>
 
         <h3>Setup &amp; Objective</h3>
         <ul>
-            <li><strong>Players</strong>: 1&ndash;15.</li>
+            <li><strong>Players</strong>: 1&ndash;16.</li>
             <li><strong>Targets</strong>: Numbers 1 through 10, played in numerical order (Round 1 is 1s, Round 2 is 2s, up to Round 10).</li>
             <li><strong>Goal</strong>: Score the most points by the end of the final round, or end the game immediately by hitting a Shanghai.</li>
         </ul>
@@ -331,7 +333,7 @@
         <div class="rule-note">
             <strong>Multi-hit allowed:</strong> Each scoring button (Single, Double, Triple) may be hit more than once per turn &mdash; for example, a player can record three Triples of the round number in a single three-dart turn.
         </div>
-        <p>Use one hit button for each scoring dart, up to three hits, then select <strong>ENTER</strong> to submit. There is no separate MISS button: leave missed darts unrecorded. A turn can be submitted with fewer than three hits; if no hits were recorded, its score is zero and the round&rsquo;s zero-score penalty applies.</p>
+        <p>Use one hit button for each scoring dart, up to three hits. The submit button shows <strong>MISS</strong> until a scoring hit is recorded, then changes to <strong>ENTER</strong>. There is no separate MISS button. A turn can be submitted with fewer than three hits; if no hits were recorded, its score is zero and the round&rsquo;s zero-score penalty applies.</p>
 
         <h3>Instant Win (&ldquo;Shanghai&rdquo;)</h3>
         <p>If a player hits a Single, a Double, and a Triple of the round&rsquo;s active number in a single three-dart turn (in any order), they immediately win the game &mdash; regardless of how far behind they are in points.</p>
@@ -349,6 +351,8 @@
         <ul>
             <li>The game ends after Round 10; the surviving player with the highest total score wins.</li>
             <li>A Shanghai instant win ends the game immediately, no matter the scores.</li>
+            <li><strong>Score Correction</strong>: Select a player&rsquo;s scorecard to replace their total. The selected score turns red and a prompt names the player; enter the replacement and choose <strong>ENTER</strong>, or choose <strong>MISS</strong> to set it to zero. The active player returns to the one who was taking a turn before correction.</li>
+            <li><strong>Recap</strong>: The indigo <strong>Recap</strong> button beside the player/round heading opens a per-target breakdown of each player&rsquo;s points and running total. The first target shows only its bold total; later targets show points in regular text with the bold, indented total below. A total is highlighted red for a zero-point target only when the previous total was above zero.</li>
         </ul>
 
         <h2 id="keyboard-shortcuts">8. Keyboard &amp; Input Shortcuts</h2>
@@ -438,3 +442,4 @@
     </script>
 </body>
 </html>
+

@@ -83,8 +83,8 @@
          ======================================================================== -->
     <header class="bg-slate-800 border-b border-slate-700 px-3 sm:px-4 py-2.5 flex justify-between items-center gap-2 shrink-0">
         <div class="flex items-center space-x-3 min-w-0">
-            <!-- Dynamic title: Shows mode and starting rules for X01, or game name for Cricket/BowTie/Shanghai (scaled by 20%) -->
-            <h1 :class="(isCricketGameMode() && isAndroidPhone()) ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl'" class="font-bold truncate" x-text="isX01GameMode() ? '🎯 ' + gameMode + ' - ' + startingMode : (isShanghaiGameMode() ? '🎯 Shanghai - Round ' + (shanghaiRoundIndex + 1) + ' (Target: ' + (shanghaiRoundIndex + 1) + ')' : '🎯 ' + gameMode)"></h1>
+            <!-- Dynamic title: Shows X01 starting rules, the selected 3-Way Cricket rule, or the active game/round (scaled by 20%) -->
+            <h1 :class="(isCricketGameMode() && isAndroidPhone()) ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl'" class="font-bold truncate" x-text="isX01GameMode() ? '🎯 ' + gameMode + ' - ' + startingMode : (isShanghaiGameMode() ? '🎯 Shanghai - Round ' + (shanghaiRoundIndex + 1) + ' (Target: ' + (shanghaiRoundIndex + 1) + ')' : '🎯 ' + gameMode + (isThreeWayCricketGameMode() ? ' - ' + threeWayCricketRule : ''))"></h1>
         </div>
         <div class="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
             <!-- New Match Button: Navigates back to setup/menu screen to start a fresh game -->
@@ -104,13 +104,13 @@
 
         <!-- ====================================================================
              1. SETUP / MENU SCREEN (screen === 'menu')
-             Allows players to configure Game Mode, Starting In rules, Player Count,
-             and customize Player Names before starting the match.
+             Allows players to configure Game Mode, X01 starting rules, 3-Way Cricket rules,
+             Player Count, and Player Names before starting the match.
              ==================================================================== -->
         <div x-show="screen === 'menu'" class="mobile-menu absolute inset-0 bg-slate-900 z-20 p-6 flex flex-col justify-center max-w-md mx-auto w-full overflow-y-auto">
             <h2 class="text-[33.6px] font-black mb-6 text-center text-red-500 tracking-wider">DART GAMES</h2>
             
-            <!-- Game Mode Selector: X01 (101-601), Standard Cricket, 3-Way Cricket, BowTie, Shanghai -->
+            <!-- Game Mode Selector: X01 (101-601), Standard Cricket, 3-Way Cricket (Standard/Double-Out), BowTie, Shanghai -->
             <label class="text-[19.6px] text-slate-400 mb-1">Game Mode</label>
             <select x-model="gameMode" @change="handleGameModeChange()" class="bg-slate-800 border border-slate-700 rounded p-3 mb-4 text-[25.2px] text-white font-bold focus:border-red-500 outline-none">
                 <option value="601">601</option>
@@ -124,6 +124,17 @@
                 <option value="BowTie">BowTie</option>
                 <option value="Shanghai">Shanghai</option>
             </select>
+
+            <!-- Selects the 3-Way Cricket closing threshold; Standard is the default -->
+            <template x-if="isThreeWayCricketGameMode()">
+                <div>
+                    <label class="text-[19.6px] text-slate-400 mb-1">3-Way Cricket Rules</label>
+                    <select x-model="threeWayCricketRule" class="bg-slate-800 border border-slate-700 rounded p-3 mb-4 text-[25.2px] text-white font-bold w-full focus:border-red-500 outline-none">
+                        <option value="Standard">Standard</option>
+                        <option value="Double-Out">Double-Out</option>
+                    </select>
+                </div>
+            </template>
 
             <!-- Starting Mode Selector (Straight-in vs Double-in) for X01 game modes -->
             <template x-if="isX01GameMode()">
@@ -210,7 +221,7 @@
 
                 <!-- CRICKET MATRIX BOARD (scaled 20%)
                      Displays marks for targets: 20, 19, 18, 17, 16, 15, and Bullseye (B).
-                     Includes Triple (T), Single (number), and Double (D) hit buttons. -->
+                     Includes Triple (T), Single (number), and Double (D) hit buttons, disabled for targets closed to the active player. -->
                 <template x-if="isCricketGameMode()">
                     <div :class="isAndroidPhone() ? 'text-sm' : 'text-lg'" class="w-full max-w-4xl bg-slate-800 rounded-xl overflow-hidden border border-slate-700 mb-0 shadow">
                         <!-- Column Headers: Player Names & Target Label (scaled 20%) -->
@@ -224,7 +235,7 @@
                         <!-- Target Rows: Mark indicators and interactive hit buttons (scaled 20%) -->
                         <template x-for="target in [20, 19, 18, 17, 16, 15, 'B']">
                             <div class="grid px-2.5 py-0.5 text-center border-t border-slate-700 items-center font-mono font-bold gap-1" :style="'grid-template-columns: repeat(' + players.length + ', minmax(0, 1fr)) auto'">
-                                <!-- Player Marks Column: Displays -, /, X, or ⨷ (closed; yellow only for current-turn hits, white for prior turns) -->
+                                <!-- Player Marks Column: Displays -, /, X, or ⨷ (closed; Double-Out may show two closed symbols) -->
                                 <template x-for="(player, index) in players" :key="index">
                                     <div class="min-h-[58px] flex items-center justify-center leading-none" :class="(isAndroidPhone() ? 'text-5xl' : 'text-7xl') + ' ' + (player.marks[target] > 0 ? (index === activePlayer && cricketTurnMarks[target] ? 'text-yellow-400' : 'text-white') : 'text-slate-400')">
                                         <span x-text="renderMarks(player.marks[target])"></span>
@@ -234,15 +245,15 @@
                                 <div class="grid grid-cols-[58px_67px_58px] items-center justify-items-center justify-center gap-3 sm:gap-4 text-slate-200 bg-slate-900 py-1 px-1.5 rounded w-full ml-auto text-center">
                                     <!-- Triple button (not available for Bullseye) -->
                                     <template x-if="target !== 'B'">
-                                        <button @click="hitCricket(activePlayer, target, 3)" :disabled="isGameOver" :class="isAndroidPhone() ? 'text-4xl' : 'text-[60px]'" class="w-[58px] h-[58px] bg-red-600 hover:bg-red-500 rounded leading-none text-white flex items-center justify-center disabled:opacity-40">T</button>
+                                        <button @click="hitCricket(activePlayer, target, 3)" :disabled="isGameOver || isCricketTargetDisabled(target)" :class="(isAndroidPhone() ? 'text-4xl' : 'text-[60px]') + (isCricketTargetDisabled(target) ? ' bg-slate-600 hover:bg-slate-600' : ' bg-red-600 hover:bg-red-500')" class="w-[58px] h-[58px] rounded leading-none text-white flex items-center justify-center disabled:opacity-40">T</button>
                                     </template>
                                     <template x-if="target === 'B'">
                                         <div class="w-[58px] h-[58px]"></div>
                                     </template>
                                     <!-- Single hit button (displays target number or 'B') -->
-                                    <button @click="hitCricket(activePlayer, target, 1)" :disabled="isGameOver" :class="isAndroidPhone() ? 'text-4xl' : 'text-[60px]'" class="w-[67px] h-[58px] bg-red-600 hover:bg-red-500 rounded leading-none text-white flex items-center justify-center disabled:opacity-40" x-text="target"></button>
+                                    <button @click="hitCricket(activePlayer, target, 1)" :disabled="isGameOver || isCricketTargetDisabled(target)" :class="(isAndroidPhone() ? 'text-4xl' : 'text-[60px]') + (isCricketTargetDisabled(target) ? ' bg-slate-600 hover:bg-slate-600' : ' bg-red-600 hover:bg-red-500')" class="w-[67px] h-[58px] rounded leading-none text-white flex items-center justify-center disabled:opacity-40" x-text="target"></button>
                                     <!-- Double hit button -->
-                                    <button @click="hitCricket(activePlayer, target, 2)" :disabled="isGameOver" :class="isAndroidPhone() ? 'text-4xl' : 'text-[60px]'" class="w-[58px] h-[58px] bg-red-600 hover:bg-red-500 rounded leading-none text-white flex items-center justify-center disabled:opacity-40">D</button>
+                                    <button @click="hitCricket(activePlayer, target, 2)" :disabled="isGameOver || isCricketTargetDisabled(target)" :class="(isAndroidPhone() ? 'text-4xl' : 'text-[60px]') + (isCricketTargetDisabled(target) ? ' bg-slate-600 hover:bg-slate-600' : ' bg-red-600 hover:bg-red-500')" class="w-[58px] h-[58px] rounded leading-none text-white flex items-center justify-center disabled:opacity-40">D</button>
                                 </div>
                             </div>
                         </template>
@@ -271,23 +282,26 @@
                             class="w-full text-center text-red-500 font-bold mb-1 min-h-[1.5rem] flex items-center justify-center"
                             x-text="winMessage || cricketHitLimitMessage || getCricketHitFeedback(activePlayer) || '\u00A0'"
                         ></div>
-                        <!-- Undo and Enter actions (scaled 20%) -->
+                        <!-- Undo and dynamic MISS/ENTER submit actions (scaled 20%) -->
                         <div class="grid grid-cols-2 gap-2.5">
                             <button @click="undo()" :class="isAndroidPhone() ? 'text-sm' : 'text-lg'" class="bg-yellow-600 hover:bg-yellow-500 font-bold py-3 rounded-xl transition-colors shadow">UNDO</button>
-                            <button @click="submitCricketTurn()" :disabled="isGameOver || winMessage !== ''" :class="isAndroidPhone() ? 'text-sm' : 'text-lg'" class="bg-green-600 hover:bg-green-500 font-bold py-3 rounded-xl transition-colors shadow disabled:opacity-40">ENTER</button>
+                            <button @click="submitCricketTurn()" :disabled="isGameOver || winMessage !== ''" :class="isAndroidPhone() ? 'text-sm' : 'text-lg'" class="bg-green-600 hover:bg-green-500 font-bold py-3 rounded-xl transition-colors shadow disabled:opacity-40" x-text="Object.keys(cricketTurnMarks).length > 0 ? 'ENTER' : 'MISS'"></button>
                         </div>
                     </div>
                 </template>
 
                 <!-- BOWTIE GAME BOARD & KEYPAD (scaled 20%)
-                     BowTie consists of 12 rounds: Free, 20, 19, Treble, 18, 17, Double, 16, 15, 3 Color, BT, Bull.
+                     BowTie consists of 12 rounds: Free, 20, 19, Double, 18, 17, Treble, 16, 15, 3 Color, BT, Bull.
                      Scores halve if a player fails to score in a round. -->
                 <template x-if="isBowTieGameMode()">
                     <div class="w-full max-w-4xl bg-slate-800 rounded-xl border border-slate-700 p-2.5 sm:p-3.5 text-base mb-2 mx-auto shadow">
                         <!-- Active Player and Current Target Round indicator (scaled 20%) -->
-                        <div class="mt-1 text-2xl leading-tight text-slate-300 flex items-center gap-3.5 flex-wrap">
-                            <span>Active player: <span class="text-red-500 font-black" x-text="players[activePlayer].name"></span></span>
-                            <span>Target Round: <span class="text-red-500 font-black" x-text="getCurrentBowTieRound().label"></span></span>
+                        <div class="mt-1 text-2xl leading-tight text-slate-300 flex items-center justify-between gap-3.5 flex-wrap">
+                            <div class="flex items-center gap-3.5 flex-wrap">
+                                <span>Active player: <span class="text-red-500 font-black" x-text="players[activePlayer].name"></span></span>
+                                <span>Target Round: <span class="text-red-500 font-black" x-text="getCurrentBowTieRound().label"></span></span>
+                            </div>
+                            <button @click="showRecap = true" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-bold text-white shadow hover:bg-indigo-500">Recap</button>
                         </div>
 
                         <div class="mt-2.5 grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 items-start">
@@ -295,13 +309,13 @@
                             <div class="flex flex-col gap-1.5 w-fit rounded-lg border border-slate-700 bg-slate-900/50 p-2">
                                 <div class="px-1 text-[11px] uppercase tracking-[0.18em] text-slate-400">TARGETS</div>
                                 <template x-for="(target, index) in [
-                                    'Free', 20, 19, 'Treble (T)', 18, 17, 'Double (D)',
+                                    'Free', 20, 19, 'Double (D)', 18, 17, 'Treble (T)',
                                     16, 15, '3 Color', 'BowTie (BT)', 'Bull (B)'
                                 ]" :key="index">
                                     <button
                                         type="button"
-                                        :disabled="isGameOver || ['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)"
-                                        @click="if (!['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)) addBowTieRoundTarget(target)"
+                                        :disabled="isGameOver || scoreCorrectionReturnPlayer !== null || ['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)"
+                                        @click="if (scoreCorrectionReturnPlayer === null && !['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)) addBowTieRoundTarget(target)"
                                         :class="[
                                             'block w-full whitespace-nowrap rounded-md border border-slate-600 px-2 py-2 font-black hover:brightness-110 focus:outline-none active:scale-[0.98]',
                                             [20, 19, 18, 17, 16, 15].includes(target) ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl',
@@ -317,16 +331,16 @@
 
                             <!-- Right Column: Player scores grid, BowTie keypad, and turn input -->
                             <div class="flex flex-col">
-                                <!-- Multi-player Scorecards Grid (scaled 20%) -->
+                                <!-- Multi-player Scorecards Grid (scaled 20%; select a scorecard to correct its total) -->
                                 <div class="grid gap-2">
                                     <template x-for="(row, rowIndex) in getBowTiePlayerRows()" :key="rowIndex">
                                         <div class="grid gap-2" :style="'grid-template-columns: repeat(' + row.length + ', minmax(0, 1fr))'">
                                             <template x-for="(player, index) in row" :key="player.index">
-                                                <div :class="activePlayer === player.index ? 'bg-red-500/30 border-t-4 border-red-500' : 'bg-slate-900/70'" class="min-w-0 rounded-lg border border-slate-700 px-1 py-2 text-center">
+                                                <div @click="selectPlayerForCorrection(player.index)" :class="activePlayer === player.index ? 'bg-red-500/30 border-t-4 border-red-500' : 'bg-slate-900/70'" class="min-w-0 rounded-lg border border-slate-700 px-1 py-2 text-center cursor-pointer">
                                                     <div :class="'text-3xl font-bold uppercase tracking-wide truncate' + (activePlayer === player.index ? ' text-yellow-400' : ' text-white')" x-text="player.name"></div>
                                                     <div
                                                         class="mt-1 font-black tracking-tight leading-none whitespace-nowrap"
-                                                        :class="(activePlayer === player.index ? 'font-black ' : 'font-normal ') + (String(player.bowTieScore).length >= 4 ? 'text-3xl' : (String(player.bowTieScore).length === 3 ? 'text-4xl' : 'text-5xl')) + (flashingPlayerIndexes.includes(player.index) ? ' text-yellow-400 score-flash' : ' text-white')"
+                                                        :class="(activePlayer === player.index ? 'font-black ' : 'font-normal ') + (String(player.bowTieScore).length >= 4 ? 'text-3xl' : (String(player.bowTieScore).length === 3 ? 'text-4xl' : 'text-5xl')) + (scoreCorrectionReturnPlayer !== null && activePlayer === player.index ? ' text-red-500' : (flashingPlayerIndexes.includes(player.index) ? ' text-yellow-400 score-flash' : ' text-white'))"
                                                         x-text="player.bowTieScore"
                                                     ></div>
                                                 </div>
@@ -337,31 +351,31 @@
 
                                 <!-- BowTie Numeric Keypad (4 columns x 4 rows; scaled 20%):
                                      Col 1-3: Numbers 0-9 and operators (+, *)
-                                     Col 4: Row 1 = Del, Row 2 = CLEAR, Row 3 = UNDO, Row 4 = Spacer -->
+                                     Col 4: Row 1 = Delete, Row 2 = CLEAR, Row 3 = UNDO, Row 4 = dynamic MISS/ENTER -->
                                 <div class="grid grid-cols-4 gap-2 my-2">
-                                    <button @click="pressKey('1')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">1</button>
-                                    <button @click="pressKey('2')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">2</button>
-                                    <button @click="pressKey('3')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">3</button>
-                                    <button @click="pressKey('back')" :disabled="isGameOver" class="keypad-btn bg-red-900/60 hover:bg-red-800 text-[15.6px] font-bold py-2 rounded-lg text-red-300 disabled:opacity-40">Del</button>
+                                    <button @click="pressKey('1')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">1</button>
+                                    <button @click="pressKey('2')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">2</button>
+                                    <button @click="pressKey('3')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">3</button>
+                                    <button @click="pressKey('back')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-red-900/60 hover:bg-red-800 text-[15.6px] font-bold py-2 rounded-lg text-red-300 disabled:opacity-40">Delete</button>
 
-                                    <button @click="pressKey('4')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">4</button>
-                                    <button @click="pressKey('5')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">5</button>
-                                    <button @click="pressKey('6')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">6</button>
-                                    <button @click="clearBowTieRoundInput()" class="keypad-btn bg-slate-600 hover:bg-slate-500 text-[15.6px] font-bold py-2 rounded-lg text-slate-100">CLEAR</button>
+                                    <button @click="pressKey('4')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">4</button>
+                                    <button @click="pressKey('5')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">5</button>
+                                    <button @click="pressKey('6')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">6</button>
+                                    <button @click="clearBowTieRoundInput()" :disabled="scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-600 hover:bg-slate-500 text-[15.6px] font-bold py-2 rounded-lg text-slate-100 disabled:opacity-40">CLEAR</button>
 
-                                    <button @click="pressKey('7')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">7</button>
-                                    <button @click="pressKey('8')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">8</button>
-                                    <button @click="pressKey('9')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">9</button>
+                                    <button @click="pressKey('7')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">7</button>
+                                    <button @click="pressKey('8')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">8</button>
+                                    <button @click="pressKey('9')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">9</button>
                                     <button @click="undo()" class="keypad-btn bg-yellow-600 hover:bg-yellow-500 text-[15.6px] font-bold py-2 rounded-lg text-yellow-50">UNDO</button>
 
-                                    <button @click="pressKey('+')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg text-yellow-300 disabled:opacity-40">+</button>
-                                    <button @click="pressKey('0')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">0</button>
-                                    <button @click="pressKey('*')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg text-yellow-300 disabled:opacity-40">×</button>
-                                    <button @click="addBowTieSpace()" :disabled="isGameOver" class="keypad-btn bg-blue-200 hover:bg-blue-300 text-blue-900 font-bold py-2 rounded-lg">SPACE</button>
+                                    <button @click="pressKey('+')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg text-yellow-300 disabled:opacity-40">+</button>
+                                    <button @click="pressKey('0')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">0</button>
+                                    <button @click="pressKey('*')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg text-yellow-300 disabled:opacity-40">×</button>
+                                    <button @click="submitBowTieTurn()" :disabled="isGameOver || winMessage !== ''" class="keypad-btn bg-green-600 hover:bg-green-500 text-[15.6px] font-bold py-2 rounded-lg shadow transition-colors disabled:opacity-40" x-text="scoreCorrectionReturnPlayer !== null ? (String(scoreCorrectionValue ?? '').trim() ? 'ENTER' : 'MISS') : ((bowTieRoundInput.trim() || bowTieDarts.length > 0) ? 'ENTER' : 'MISS')"></button>
                                 </div>
 
                                 <!-- BowTie Round Input Field (scaled 20%): enlarged 'Score for round' label and input text (+2 sizes) -->
-                                <div>
+                                <div x-show="scoreCorrectionReturnPlayer === null">
                                     <label class="block text-sm uppercase tracking-[0.18em] text-slate-400 mb-1">Score for round</label>
                                     <input
                                         type="text"
@@ -371,15 +385,24 @@
                                         class="w-full rounded-md border border-slate-600 bg-slate-950 px-2.5 py-2 text-xl font-mono text-white placeholder:text-slate-500 focus:border-yellow-400 outline-none"
                                     />
                                 </div>
+                                <div x-show="scoreCorrectionReturnPlayer !== null">
+                                    <label class="block text-sm uppercase tracking-[0.18em] text-slate-400 mb-1">New total score</label>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        step="1"
+                                        inputmode="numeric"
+                                        x-model="scoreCorrectionValue"
+                                        @input="bowTieMessage = ''"
+                                        @keydown.enter.prevent="submitBowTieTurn()"
+                                        class="w-full rounded-md border border-red-500 bg-slate-950 px-2.5 py-2 text-xl font-mono text-white placeholder:text-slate-500 focus:border-red-400 outline-none"
+                                    />
+                                </div>
                                 <!-- BowTie Validation / Warning Message Area (scaled 20%) -->
                                 <div
                                     :class="winMessage ? 'w-full text-center text-yellow-400 font-bold text-sm min-h-[1.5rem] flex items-center justify-center mt-1' : 'w-full text-center text-red-500 font-bold text-sm min-h-[1.5rem] flex items-center justify-center mt-1'"
-                                    x-text="bowTieMessage || winMessage || '\u00A0'"
+                                    x-text="bowTieMessage || (scoreCorrectionReturnPlayer !== null ? 'Correcting ' + players[activePlayer].name + ' score. Type corrected score and press Enter or just select MISS to set score to 0.' : (winMessage || '\u00A0'))"
                                 ></div>
-                                <!-- BowTie Submit Button (scaled 20%) -->
-                                <div class="mt-1">
-                                    <button @click="submitBowTieTurn()" :disabled="isGameOver || winMessage !== ''" class="w-full bg-green-600 hover:bg-green-500 font-bold py-2.5 rounded-lg text-[20.8px] tracking-wide shadow transition-colors disabled:opacity-40">ENTER</button>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -395,26 +418,44 @@
                 <template x-if="isShanghaiGameMode()">
                     <div class="w-full max-w-4xl bg-slate-800 rounded-xl border border-slate-700 p-2.5 sm:p-3.5 text-base mb-2 mx-auto shadow">
                         <!-- Active player indicator and current round -->
-                        <div class="mt-1 text-4xl leading-tight text-slate-300 flex items-center gap-3.5 flex-wrap">
-                            <span>Player: <span class="text-red-500 font-black" x-text="players[activePlayer].name"></span></span>
-                            <span>Round <span class="text-yellow-400 font-black" x-text="shanghaiRoundIndex + 1"></span> / 10 — Target: <span class="text-yellow-400 font-black" x-text="shanghaiRoundIndex + 1"></span></span>
+                        <div class="mt-1 text-4xl leading-tight text-slate-300 flex items-center justify-between gap-3.5 flex-wrap">
+                            <div class="flex items-center gap-3.5 flex-wrap">
+                                <span>Player: <span class="text-red-500 font-black" x-text="players[activePlayer].name"></span></span>
+                                <span>Round <span class="text-yellow-400 font-black" x-text="shanghaiRoundIndex + 1"></span> / 10 — Target: <span class="text-yellow-400 font-black" x-text="shanghaiRoundIndex + 1"></span></span>
+                            </div>
+                            <button @click="showRecap = true" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-bold text-white shadow hover:bg-indigo-500">Recap</button>
                         </div>
 
-                        <!-- Player scorecards grid (up to 4 per row) -->
+                        <!-- Player scorecards grid (up to 4 per row; select a scorecard to correct its total) -->
                         <div class="mt-2 grid gap-2" :style="'grid-template-columns: repeat(' + Math.min(players.length, 4) + ', minmax(0, 1fr))'">
                             <template x-for="(player, idx) in players" :key="idx">
                                 <div
+                                    @click="selectPlayerForCorrection(idx)"
                                     :class="activePlayer === idx ? 'bg-red-500/30 border-t-4 border-red-500' : (player.shanghaiEliminated ? 'bg-red-950/60 opacity-60' : 'bg-slate-900/70')"
-                                    class="rounded-lg border border-slate-700 px-1 py-2 text-center min-w-0"
+                                    class="rounded-lg border border-slate-700 px-1 py-2 text-center min-w-0 cursor-pointer"
                                 >
                                     <div :class="'text-2xl font-bold uppercase tracking-wide truncate' + (activePlayer === idx ? ' text-yellow-400' : ' text-white')" x-text="player.name"></div>
                                     <div
                                         class="mt-1 font-black tracking-tight leading-none whitespace-nowrap"
-                                        :class="player.shanghaiEliminated ? 'text-5xl text-red-400' : ((flashingPlayerIndexes.includes(idx) ? 'text-yellow-400 score-flash ' : 'text-white ') + (String(player.shanghaiScore).length >= 4 ? 'text-4xl' : (String(player.shanghaiScore).length === 3 ? 'text-5xl' : 'text-6xl')))"
+                                        :class="scoreCorrectionReturnPlayer !== null && activePlayer === idx ? 'text-red-500 ' + (String(player.shanghaiScore).length >= 4 ? 'text-4xl' : (String(player.shanghaiScore).length === 3 ? 'text-5xl' : 'text-6xl')) : (player.shanghaiEliminated ? 'text-5xl text-red-400' : ((flashingPlayerIndexes.includes(idx) ? 'text-yellow-400 score-flash ' : 'text-white ') + (String(player.shanghaiScore).length >= 4 ? 'text-4xl' : (String(player.shanghaiScore).length === 3 ? 'text-5xl' : 'text-6xl'))))"
                                         x-text="player.shanghaiEliminated ? 'OUT' : player.shanghaiScore"
                                     ></div>
                                 </div>
                             </template>
+                        </div>
+
+                        <div x-show="scoreCorrectionReturnPlayer !== null" class="mt-2">
+                            <label class="block text-sm uppercase tracking-[0.18em] text-slate-400 mb-1">New total score</label>
+                            <input
+                                type="number"
+                                min="0"
+                                step="1"
+                                inputmode="numeric"
+                                x-model="scoreCorrectionValue"
+                                @input="shanghaiMessage = ''"
+                                @keydown.enter.prevent="submitShanghaiTurn()"
+                                class="w-full rounded-md border border-red-500 bg-slate-950 px-2.5 py-2 text-xl font-mono text-white focus:border-red-400 outline-none"
+                            />
                         </div>
 
                         <!-- Hit buttons for Shanghai: S (Single), D (Double), T (Triple) -->
@@ -423,7 +464,7 @@
                                 <!-- Single button -->
                                 <button
                                     @click="hitShanghai('single')"
-                                    :disabled="isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
+                                    :disabled="scoreCorrectionReturnPlayer !== null || isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
                                     class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-black border border-yellow-200"
                                 >
                                     <div class="text-xl text-black">Single</div>
@@ -432,7 +473,7 @@
                                 <!-- Double button -->
                                 <button
                                     @click="hitShanghai('double')"
-                                    :disabled="isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
+                                    :disabled="scoreCorrectionReturnPlayer !== null || isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
                                     class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-black border border-yellow-200"
                                 >
                                     <div class="text-xl text-black">Double</div>
@@ -441,7 +482,7 @@
                                 <!-- Triple button -->
                                 <button
                                     @click="hitShanghai('triple')"
-                                    :disabled="isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
+                                    :disabled="scoreCorrectionReturnPlayer !== null || isGameOver || players[activePlayer].shanghaiEliminated || (players[activePlayer].shanghaiTurnDarts || 0) >= 3"
                                     class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-black border border-yellow-200"
                                 >
                                     <div class="text-xl text-black">Triple</div>
@@ -470,13 +511,13 @@
                             <div
                                 :class="winMessage ? 'text-yellow-400' : 'text-red-500'"
                                 class="w-full text-center font-bold text-sm min-h-[1.5rem] flex items-center justify-center mb-2"
-                                x-text="winMessage || shanghaiMessage || '\u00A0'"
+                                x-text="winMessage || shanghaiMessage || (scoreCorrectionReturnPlayer !== null ? 'Correcting ' + players[activePlayer].name + ' score. Enter corrected score and press Enter or just select MISS to set score to 0.' : '\u00A0')"
                             ></div>
 
                             <!-- UNDO and ENTER buttons -->
                             <div class="grid grid-cols-2 gap-2.5">
                                 <button @click="undo()" class="bg-yellow-600 hover:bg-yellow-500 font-bold py-3 rounded-xl text-[23.4px] transition-colors shadow">UNDO</button>
-                                <button @click="submitShanghaiTurn()" :disabled="winMessage !== ''" class="bg-green-600 hover:bg-green-500 font-bold py-3 rounded-xl text-[23.4px] transition-colors shadow">ENTER</button>
+                                <button @click="submitShanghaiTurn()" :disabled="winMessage !== ''" class="bg-green-600 hover:bg-green-500 font-bold py-3 rounded-xl text-[23.4px] transition-colors shadow" x-text="scoreCorrectionReturnPlayer !== null ? (String(scoreCorrectionValue ?? '').trim() ? 'ENTER' : 'MISS') : ((players[activePlayer].shanghaiTurnDarts || 0) > 0 ? 'ENTER' : 'MISS')"></button>
                             </div>
                         </div>
                     </div>
@@ -504,8 +545,8 @@
                 </template>
 
                 <!-- X01 NUMERIC KEYPAD & TURN CONTROLS (scaled 20%)
-                     Provides touch-friendly numeric entry (1-9, 0, +, *), Del, UNDO, MISS, BUST, ENTER,
-                     a dedicated status/error display line, and quick-score preset buttons. -->
+                     Provides touch-friendly numeric entry (1-9, 0, +, *), Delete, a dynamic MISS/ENTER submit button,
+                     BUST and UNDO below 0 and ×, a dedicated status/error line, and quick-score presets. -->
                 <template x-if="isX01GameMode() && !isShanghaiGameMode()">
                     <div class="compact-keypad w-full max-w-4xl mt-1 bg-slate-800/60 border-t border-slate-700 px-1.5 py-1.5 rounded-lg shrink-0">
                         <div class="w-full mx-auto">
@@ -514,12 +555,12 @@
                                 <button @click="pressKey('1')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">1</button>
                                 <button @click="pressKey('2')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">2</button>
                                 <button @click="pressKey('3')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">3</button>
-                                <button @click="pressKey('back')" class="keypad-btn bg-red-900/60 hover:bg-red-800 text-3xl font-bold py-2.5 rounded-lg text-red-300">Del</button>
+                                <button @click="pressKey('back')" class="keypad-btn bg-red-900/60 hover:bg-red-800 text-xl sm:text-3xl font-bold py-2.5 rounded-lg text-red-300">Delete</button>
 
                                 <button @click="pressKey('4')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">4</button>
                                 <button @click="pressKey('5')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">5</button>
                                 <button @click="pressKey('6')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">6</button>
-                                <button @click="submitX01()" :disabled="isGameOver || winMessage !== ''" class="keypad-btn bg-green-600 hover:bg-green-500 font-bold py-2.5 rounded-lg text-3xl shadow transition-colors disabled:opacity-40">ENTER</button>
+                                <button @click="submitX01()" :disabled="isGameOver || winMessage !== ''" class="keypad-btn bg-green-600 hover:bg-green-500 font-bold py-2.5 rounded-lg text-3xl shadow transition-colors disabled:opacity-40" x-text="currentTurnScore ? 'ENTER' : 'MISS'"></button>
 
                                 <button @click="pressKey('7')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">7</button>
                                 <button @click="pressKey('8')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">8</button>
@@ -531,7 +572,7 @@
                                 <button @click="pressKey('*')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg text-yellow-300 disabled:opacity-40">×</button>
                                 <div class="keypad-btn"></div>
 
-                                <button @click="setScore(0)" :disabled="isGameOver" class="keypad-btn bg-yellow-600/80 hover:bg-yellow-500 text-3xl font-bold py-2.5 rounded-lg text-yellow-50 disabled:opacity-40">MISS</button>
+                                <div class="keypad-btn"></div>
                                 <button @click="bustTurn()" :disabled="isGameOver" class="keypad-btn bg-red-700/80 hover:bg-red-600 text-3xl font-bold py-2.5 rounded-lg text-red-50 disabled:opacity-40">BUST</button>
                                 <button @click="undo()" class="keypad-btn bg-yellow-600 hover:bg-yellow-500 text-3xl font-bold py-2.5 rounded-lg text-yellow-50">UNDO</button>
                                 <div class="keypad-btn"></div>
@@ -563,6 +604,47 @@
                 <span class="text-slate-500">Scoreboard v0.1</span>
             </div>
 
+        </div>
+
+        <!-- Full-screen per-target score and running-total recap for BowTie and Shanghai -->
+        <div x-show="showRecap" x-cloak @keydown.escape.window="showRecap = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 p-3 sm:p-6">
+            <section role="dialog" aria-modal="true" class="flex h-full max-h-[90vh] w-full max-w-5xl flex-col rounded-xl border border-slate-700 bg-slate-800 shadow-2xl">
+                <div class="flex items-center justify-between gap-3 border-b border-slate-700 p-4">
+                    <div>
+                        <h2 class="text-2xl font-black text-white" x-text="(isBowTieGameMode() ? 'BowTie' : 'Shanghai') + ' Recap'"></h2>
+                        <p class="text-sm text-slate-400">Points scored per target and running total. The first target shows only the total.</p>
+                    </div>
+                    <button @click="showRecap = false" class="shrink-0 rounded-md bg-indigo-600 px-4 py-2 font-bold text-white shadow hover:bg-indigo-500">Back to Game</button>
+                </div>
+                <div class="min-h-0 flex-1 overflow-auto p-3">
+                    <table class="min-w-full border-collapse text-center">
+                        <thead class="sticky top-0 bg-slate-700 text-sm uppercase tracking-wide text-slate-200">
+                            <tr>
+                                <th scope="col" class="sticky left-0 bg-slate-700 px-3 py-3 text-left">Target</th>
+                                <template x-for="(player, index) in players" :key="index">
+                                    <th scope="col" class="whitespace-nowrap px-3 py-3" x-text="player.name"></th>
+                                </template>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="target in getRecapTargets()" :key="target.key">
+                                <tr class="border-b border-slate-700 text-lg">
+                                    <th scope="row" class="sticky left-0 bg-slate-800 px-3 py-3 text-left font-bold text-indigo-300" x-text="target.label"></th>
+                                    <template x-for="(player, index) in players" :key="index">
+                                        <td class="px-3 py-3 font-mono text-white">
+                                            <span x-show="target.key === getRecapTargets()[0].key" class="font-bold" x-text="getPlayerRecapTotal(index, target.key)"></span>
+                                            <div x-show="target.key !== getRecapTargets()[0].key" class="flex flex-col gap-1">
+                                                <span class="font-normal text-slate-300" x-text="getPlayerRecapScore(index, target.key)"></span>
+                                                <span class="pl-[1ch] font-bold" :class="shouldHighlightRecapTotal(index, target.key) ? 'text-red-500' : 'text-white'" x-text="getPlayerRecapTotal(index, target.key)"></span>
+                                            </div>
+                                        </td>
+                                    </template>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
         </div>
     </main>
 
@@ -706,9 +788,13 @@
                 screen: 'menu',                    // Current screen: 'menu' (setup) or 'scoring' (live match)
                 isGameOver: false,                 // Track if a leg/game has been won
                 gameMode: '501',                   // Selected game mode ('501', '301', 'Cricket', 'BowTie', 'Shanghai', etc.)
+                threeWayCricketRule: 'Standard',   // 3-Way Cricket closing rule
                 startingMode: 'Straight-in',       // X01 starting rule ('Straight-in' or 'Double-in')
                 playerCount: 2,                    // Number of active players
                 activePlayer: 0,                   // Index of the player whose turn it currently is (their name shows YELLOW in their score box until ENTER passes the turn)
+                scoreCorrectionReturnPlayer: null, // Restores the active player after a temporary BowTie/Shanghai score correction
+                scoreCorrectionValue: '',          // Replacement score entered during BowTie/Shanghai correction
+                showRecap: false,                  // Shows the BowTie/Shanghai per-target score recap
                 currentTurnScore: '',              // Active turn score expression for X01 (e.g. '20*3 + 19')
                 bowTieRoundIndex: 0,               // Current active round index in BowTie (0 to 11)
                 bowTieDarts: [],                   // Recorded darts thrown in the current BowTie round
@@ -725,8 +811,8 @@
                 shanghaiMessage: '',               // Alert/status message for Shanghai game
                 winMessage: '',                    // Game-win message shown in the message space instead of a pop-up
                 players: [                         // List of player state objects
-                    { name: 'P1', score: 501, history: [], cricketScore: 0, marks: {20:0, 19:0, 18:0, 17:0, 16:0, 15:0, 'B':0}, turnDarts: 0, bowTieScore: 0 },
-                    { name: 'P2', score: 501, history: [], cricketScore: 0, marks: {20:0, 19:0, 18:0, 17:0, 16:0, 15:0, 'B':0}, turnDarts: 0, bowTieScore: 0 }
+                    { name: 'P1', score: 501, history: [], cricketScore: 0, marks: {20:0, 19:0, 18:0, 17:0, 16:0, 15:0, 'B':0}, turnDarts: 0, bowTieScore: 0, bowTieRoundScores: [], bowTieRoundTotals: [], shanghaiRoundScores: {}, shanghaiRoundTotals: {} },
+                    { name: 'P2', score: 501, history: [], cricketScore: 0, marks: {20:0, 19:0, 18:0, 17:0, 16:0, 15:0, 'B':0}, turnDarts: 0, bowTieScore: 0, bowTieRoundScores: [], bowTieRoundTotals: [], shanghaiRoundScores: {}, shanghaiRoundTotals: {} }
                 ],
                 lastTurn: null,                    // Details of the most recent completed turn
                 undoStack: [],                     // Stack of game state snapshots for multi-level undo
@@ -983,9 +1069,12 @@
                     this.undoStack.push({
                         screen: this.screen,
                         gameMode: this.gameMode,
+                        threeWayCricketRule: this.threeWayCricketRule,
                         startingMode: this.startingMode,
                         playerCount: this.playerCount,
                         activePlayer: this.activePlayer,
+                        scoreCorrectionReturnPlayer: this.scoreCorrectionReturnPlayer,
+                        scoreCorrectionValue: this.scoreCorrectionValue,
                         currentTurnScore: this.currentTurnScore,
                         bowTieRoundIndex: this.bowTieRoundIndex,
                         bowTieDarts: JSON.parse(JSON.stringify(this.bowTieDarts || [])),
@@ -1009,9 +1098,12 @@
                     if (!snapshot) return;
                     this.screen = snapshot.screen;
                     this.gameMode = snapshot.gameMode;
+                    this.threeWayCricketRule = snapshot.threeWayCricketRule || 'Standard';
                     this.startingMode = snapshot.startingMode || 'Straight-in';
                     this.playerCount = snapshot.playerCount;
                     this.activePlayer = snapshot.activePlayer;
+                    this.scoreCorrectionReturnPlayer = snapshot.scoreCorrectionReturnPlayer ?? null;
+                    this.scoreCorrectionValue = snapshot.scoreCorrectionValue || '';
                     this.currentTurnScore = snapshot.currentTurnScore;
                     this.bowTieRoundIndex = snapshot.bowTieRoundIndex ?? 0;
                     this.bowTieDarts = JSON.parse(JSON.stringify(snapshot.bowTieDarts || []));
@@ -1034,9 +1126,12 @@
                     return {
                         screen: this.screen,
                         gameMode: this.gameMode,
+                        threeWayCricketRule: this.threeWayCricketRule,
                         startingMode: this.startingMode,
                         playerCount: this.playerCount,
                         activePlayer: this.activePlayer,
+                        scoreCorrectionReturnPlayer: this.scoreCorrectionReturnPlayer,
+                        scoreCorrectionValue: this.scoreCorrectionValue || '',
                         currentTurnScore: this.currentTurnScore,
                         bowTieRoundIndex: this.bowTieRoundIndex ?? 0,
                         bowTieDarts: JSON.parse(JSON.stringify(this.bowTieDarts || [])),
@@ -1129,12 +1224,12 @@
                 /* ------------------------------------------------------------------
                    GAME MODE PREDICATES & PLAYER CONFIGURATION
                    ------------------------------------------------------------------ */
-                /** Check if current mode is either standard 2-player Cricket or 3-Way Cricket */
+                /** Check if current mode is Standard Cricket (1-4 players) or 3-Way Cricket */
                 isCricketGameMode() {
                     return this.isStandardCricketGameMode() || this.isThreeWayCricketGameMode();
                 },
 
-                /** Check if current mode is standard 2-player Cricket */
+                /** Check if current mode is Standard Cricket */
                 isStandardCricketGameMode() {
                     return this.gameMode === 'Cricket';
                 },
@@ -1142,6 +1237,32 @@
                 /** Check if current mode is 3-Way Cricket */
                 isThreeWayCricketGameMode() {
                     return this.gameMode === '3-Way Cricket';
+                },
+
+                /** Returns the marks needed to close a Cricket target under the selected rules. */
+                getCricketMarksToClose() {
+                    return this.isThreeWayCricketGameMode() && this.threeWayCricketRule === 'Double-Out' ? 6 : 3;
+                },
+
+                /** Determines whether the current player's Cricket controls should be disabled for a target. */
+                isCricketTargetDisabled(target) {
+                    if (!this.isCricketGameMode() || (this.isThreeWayCricketGameMode() && target === 'B')) return false;
+
+                    const marksToClose = this.getCricketMarksToClose();
+                    const isClosedByAll = this.players.length > 0 && this.players.every(
+                        (player) => (player.marks[target] || 0) >= marksToClose
+                    );
+                    if (!this.isThreeWayCricketGameMode()) return isClosedByAll;
+
+                    const current = this.players[this.activePlayer];
+                    if (!current) return isClosedByAll;
+
+                    const playersClosed = this.players.filter(
+                        (player) => (player.marks[target] || 0) >= marksToClose
+                    ).length;
+                    return isClosedByAll || (
+                        (current.marks[target] || 0) >= marksToClose && playersClosed >= 2
+                    );
                 },
 
                 /** Check if current mode is an X01 game (601, 501, 401, 301, 201, 101) */
@@ -1280,7 +1401,11 @@
                             marks: existing && !resetToDefault && existing.marks ? { ...existing.marks } : {20:0, 19:0, 18:0, 17:0, 16:0, 15:0, 'B':0},
                             turnDarts: existing && !resetToDefault ? existing.turnDarts || 0 : 0,
                             bowTieScore: existing && !resetToDefault ? existing.bowTieScore || 0 : 0,
+                            bowTieRoundScores: existing && !resetToDefault && Array.isArray(existing.bowTieRoundScores) ? existing.bowTieRoundScores.slice() : Array(12).fill(null),
+                            bowTieRoundTotals: existing && !resetToDefault && Array.isArray(existing.bowTieRoundTotals) ? existing.bowTieRoundTotals.slice() : Array(12).fill(null),
                             shanghaiScore: existing && !resetToDefault ? existing.shanghaiScore || 0 : 0,
+                            shanghaiRoundScores: existing && !resetToDefault && existing.shanghaiRoundScores ? { ...existing.shanghaiRoundScores } : {},
+                            shanghaiRoundTotals: existing && !resetToDefault && existing.shanghaiRoundTotals ? { ...existing.shanghaiRoundTotals } : {},
                             shanghaiTurnDarts: 0,
                             shanghaiTurnHits: [],
                             shanghaiEliminated: false
@@ -1303,12 +1428,19 @@
                         marks: {20:0, 19:0, 18:0, 17:0, 16:0, 15:0, 'B':0},
                         turnDarts: 0,
                         bowTieScore: 0,
+                        bowTieRoundScores: Array(12).fill(null),
+                        bowTieRoundTotals: Array(12).fill(null),
                         shanghaiScore: 0,
+                        shanghaiRoundScores: {},
+                        shanghaiRoundTotals: {},
                         shanghaiTurnDarts: 0,
                         shanghaiTurnHits: [],
                         shanghaiEliminated: false
                     }));
                     this.activePlayer = 0;
+                    this.showRecap = false;
+                    this.scoreCorrectionReturnPlayer = null;
+                    this.scoreCorrectionValue = '';
                     this.currentTurnScore = '';
                     this.bowTieRoundIndex = 0;
                     this.bowTieDarts = [];
@@ -1336,7 +1468,10 @@
                         this.enterFullscreenMode();
                     }
                     this.screen = 'menu';
+                    this.showRecap = false;
                     this.isGameOver = false;  // Reset game over state
+                    this.scoreCorrectionReturnPlayer = null;
+                    this.scoreCorrectionValue = '';
                     this.x01BustMessage = '';
                     this.bowTieMessage = '';
                     this.cricketRoundInput = '';
@@ -1344,6 +1479,24 @@
                     this.cricketHitLimitMessage = '';
                     this.winMessage = '';
                     this.clearScoreFlash();
+                },
+
+                /** Temporarily selects a BowTie/Shanghai player for score correction. */
+                selectPlayerForCorrection(playerIndex) {
+                    if ((!this.isBowTieGameMode() && !this.isShanghaiGameMode()) || this.isGameOver || !this.players[playerIndex]) return;
+
+                    if (this.scoreCorrectionReturnPlayer === null) {
+                        this.scoreCorrectionReturnPlayer = this.activePlayer;
+                        this.scoreCorrectionValue = '';
+                    } else if (playerIndex === this.scoreCorrectionReturnPlayer && playerIndex !== this.activePlayer) {
+                        this.scoreCorrectionReturnPlayer = null;
+                        this.scoreCorrectionValue = '';
+                    } else if (playerIndex !== this.activePlayer) {
+                        this.scoreCorrectionValue = '';
+                    }
+                    this.activePlayer = playerIndex;
+                    this.bowTieMessage = '';
+                    this.shanghaiMessage = '';
                 },
 
                 /* ------------------------------------------------------------------
@@ -1391,11 +1544,15 @@
                     const newHits = [...(p.shanghaiTurnHits || []), type];
                     const newDarts = darts + 1;
                     const newScore = (p.shanghaiScore || 0) + points;
+                    const roundScore = newHits.reduce((total, hit) =>
+                        total + (hit === 'single' ? target : (hit === 'double' ? target * 2 : (hit === 'triple' ? target * 3 : 0))), 0);
 
                     // Replace the player object in the array so Alpine detects the change
                     this.players[idx] = {
                         ...p,
                         shanghaiScore: newScore,
+                        shanghaiRoundScores: { ...(p.shanghaiRoundScores || {}), [target]: roundScore },
+                        shanghaiRoundTotals: { ...(p.shanghaiRoundTotals || {}), [target]: newScore },
                         shanghaiTurnDarts: newDarts,
                         shanghaiTurnHits: newHits
                     };
@@ -1432,9 +1589,36 @@
                     const p = this.players[this.activePlayer];
                     if (!p) return;
 
+                    if (this.scoreCorrectionReturnPlayer !== null) {
+                        const rawScore = String(this.scoreCorrectionValue || '').trim();
+                        const replacementScore = rawScore === '' ? 0 : Number(rawScore);
+                        if (!Number.isInteger(replacementScore) || replacementScore < 0) {
+                            this.shanghaiMessage = 'Enter a non-negative whole-number score.';
+                            return;
+                        }
+
+                        this.saveUndoState();
+                        p.shanghaiScore = replacementScore;
+                        const shanghaiTotals = { ...(p.shanghaiRoundTotals || {}) };
+                        const lastShanghaiTarget = Object.keys(shanghaiTotals).map(Number).filter(Number.isInteger).sort((a, b) => b - a)[0];
+                        if (lastShanghaiTarget !== undefined) shanghaiTotals[lastShanghaiTarget] = replacementScore;
+                        p.shanghaiRoundTotals = shanghaiTotals;
+                        this.shanghaiMessage = '';
+                        this.clearScoreFlash();
+                        this.activePlayer = this.scoreCorrectionReturnPlayer;
+                        this.scoreCorrectionReturnPlayer = null;
+                        this.scoreCorrectionValue = '';
+                        return;
+                    }
+
                     // If player is eliminated, just skip their turn
                     if (p.shanghaiEliminated) {
-                        this.advanceShanghaiTurn(false);
+                        if (this.scoreCorrectionReturnPlayer !== null) {
+                            this.activePlayer = this.scoreCorrectionReturnPlayer;
+                            this.scoreCorrectionReturnPlayer = null;
+                        } else {
+                            this.advanceShanghaiTurn(false);
+                        }
                         return;
                     }
 
@@ -1477,9 +1661,18 @@
                         this.shanghaiMessage = '';
                     }
 
+                    p.shanghaiRoundScores = { ...(p.shanghaiRoundScores || {}), [target]: turnScore };
+                    p.shanghaiRoundTotals = { ...(p.shanghaiRoundTotals || {}), [target]: Number(p.shanghaiScore) || 0 };
+
                     // Clear the dart indicators for every submitted turn, including terminal round-8 outcomes.
                     p.shanghaiTurnDarts = 0;
                     p.shanghaiTurnHits = [];
+
+                    if (this.scoreCorrectionReturnPlayer !== null) {
+                        this.activePlayer = this.scoreCorrectionReturnPlayer;
+                        this.scoreCorrectionReturnPlayer = null;
+                        return;
+                    }
 
                     if (target === 8) {
                         const remainingPlayers = this.players
@@ -1599,10 +1792,10 @@
                         { key: 'free', label: 'Free', type: 'free' },
                         { key: '20', label: '20', type: 'target', target: 20 },
                         { key: '19', label: '19', type: 'target', target: 19 },
-                        { key: 'treble', label: 'Treble (T)', type: 'anyTreble' },
+                        { key: 'double', label: 'Double (D)', type: 'anyDouble' },
                         { key: '18', label: '18', type: 'target', target: 18 },
                         { key: '17', label: '17', type: 'target', target: 17 },
-                        { key: 'double', label: 'Double (D)', type: 'anyDouble' },
+                        { key: 'treble', label: 'Treble (T)', type: 'anyTreble' },
                         { key: '16', label: '16', type: 'target', target: 16 },
                         { key: '15', label: '15', type: 'target', target: 15 },
                         { key: '3color', label: '3 Color', type: 'threeColor' },
@@ -1629,11 +1822,51 @@
                 /** Returns index 0-11 for a target label in BowTie */
                 getBowTieTargetIndex(target) {
                     const targets = [
-                        'Free', 20, 19, 'Treble (T)', 18, 17, 'Double (D)',
+                        'Free', 20, 19, 'Double (D)', 18, 17, 'Treble (T)',
                         16, 15, '3 Color', 'BowTie (BT)', 'Bull (B)'
                     ];
                     const token = String(target || '').trim();
                     return targets.findIndex((item) => String(item).trim() === token);
+                },
+
+                /** Returns the ordered target list shown in the BowTie/Shanghai recap. */
+                getRecapTargets() {
+                    if (this.isBowTieGameMode()) {
+                        return this.getBowTieRounds().map((round, index) => ({ key: index, label: round.label }));
+                    }
+                    if (this.isShanghaiGameMode()) {
+                        return Array.from({ length: 10 }, (_, index) => ({ key: index + 1, label: String(index + 1) }));
+                    }
+                    return [];
+                },
+
+                /** Returns a player's recorded score for a BowTie round or Shanghai target. */
+                getPlayerRecapScore(playerIndex, targetKey) {
+                    const player = this.players[playerIndex];
+                    if (!player) return '—';
+
+                    const score = this.isBowTieGameMode()
+                        ? player.bowTieRoundScores?.[targetKey]
+                        : player.shanghaiRoundScores?.[targetKey];
+                    return score === null || score === undefined ? '—' : score;
+                },
+
+                /** Returns a player's cumulative score after the selected target. */
+                getPlayerRecapTotal(playerIndex, targetKey) {
+                    const player = this.players[playerIndex];
+                    if (!player) return '—';
+
+                    const total = this.isBowTieGameMode()
+                        ? player.bowTieRoundTotals?.[targetKey]
+                        : player.shanghaiRoundTotals?.[targetKey];
+                    return total === null || total === undefined ? '—' : total;
+                },
+
+                /** Highlights a zero-scoring target only when the previous running total was positive. */
+                shouldHighlightRecapTotal(playerIndex, targetKey) {
+                    if (Number(this.getPlayerRecapScore(playerIndex, targetKey)) !== 0) return false;
+                    const previousTotal = Number(this.getPlayerRecapTotal(playerIndex, Number(targetKey) - 1));
+                    return Number.isFinite(previousTotal) && previousTotal > 0;
                 },
 
                 /** Splits players into rows of 4 for the BowTie scorecards grid */
@@ -1662,7 +1895,8 @@
                         ? 'B'
                         : (normalizedTarget === 'Treble (T)' ? 'T' : (normalizedTarget === 'Double (D)' ? 'D' : (normalizedTarget === '3 Color' ? '3C' : (normalizedTarget === 'BT' ? 'BT' : (normalizedTarget === 'Free' ? 'FREE' : String(value))))));
 
-                    this.bowTieRoundInput = current ? `${current} ${token}` : token;
+                    const separator = current ? (/[+*]$/.test(current) ? ' ' : ' + ') : '';
+                    this.bowTieRoundInput = `${current}${separator}${token}`;
 
                     if (Number.isFinite(value) && value > 0) {
                         this.bowTieDarts.push({
@@ -1679,13 +1913,6 @@
                     this.bowTieRoundInput = '';
                     this.bowTieDarts = [];
                     this.bowTieMessage = '';
-                },
-
-                /** Adds a space at the cursor position of the BowTie 'score for round' input (acts like the Space key) */
-                addBowTieSpace() {
-                    if (!this.isBowTieGameMode() || this.isGameOver) return;
-                    this.bowTieMessage = '';
-                    this.bowTieRoundInput = (this.bowTieRoundInput || '') + ' ';
                 },
 
                 /** Parses raw text input (e.g. '20 20 18' or 'T20 60') into structured dart objects */
@@ -1808,13 +2035,41 @@
 
                 /**
                  * Submits the active player's BowTie turn.
-                 * Enforces the max score guard (> 180) across all games.
+                 * Enforces BowTie round-specific score limits or replaces a selected player's score.
                  */
                 submitBowTieTurn() {
                     if (!this.isBowTieGameMode()) return;
                     this.x01BustMessage = '';
                     const player = this.players[this.activePlayer];
                     if (!player) return;
+
+                    if (this.scoreCorrectionReturnPlayer !== null) {
+                        const rawScore = String(this.scoreCorrectionValue || '').trim();
+                        const replacementScore = rawScore === '' ? 0 : Number(rawScore);
+                        if (!Number.isInteger(replacementScore) || replacementScore < 0) {
+                            this.bowTieMessage = 'Enter a non-negative whole-number score.';
+                            return;
+                        }
+
+                        this.saveUndoState();
+                        player.bowTieScore = replacementScore;
+                        const bowTieTotals = Array.isArray(player.bowTieRoundTotals)
+                            ? player.bowTieRoundTotals.slice()
+                            : Array(12).fill(null);
+                        for (let index = bowTieTotals.length - 1; index >= 0; index--) {
+                            if (bowTieTotals[index] !== null && bowTieTotals[index] !== undefined) {
+                                bowTieTotals[index] = replacementScore;
+                                break;
+                            }
+                        }
+                        player.bowTieRoundTotals = bowTieTotals;
+                        this.bowTieMessage = '';
+                        this.clearScoreFlash();
+                        this.activePlayer = this.scoreCorrectionReturnPlayer;
+                        this.scoreCorrectionReturnPlayer = null;
+                        this.scoreCorrectionValue = '';
+                        return;
+                    }
 
                     const round = this.getCurrentBowTieRound();
                     const darts = this.parseBowTieRoundInput();
@@ -1867,13 +2122,30 @@
                         player.bowTieScore = this.resolveBowTieRound(player, round, darts);
                     }
 
+                    player.bowTieRoundScores = Array.isArray(player.bowTieRoundScores)
+                        ? player.bowTieRoundScores.slice()
+                        : Array(12).fill(null);
+                    player.bowTieRoundScores[this.bowTieRoundIndex] = Math.max(
+                        0,
+                        (Number(player.bowTieScore) || 0) - prevScore
+                    );
+                    player.bowTieRoundTotals = Array.isArray(player.bowTieRoundTotals)
+                        ? player.bowTieRoundTotals.slice()
+                        : Array(12).fill(null);
+                    player.bowTieRoundTotals[this.bowTieRoundIndex] = Number(player.bowTieScore) || 0;
+
                     this.clearScoreFlash();
 
                     this.bowTieDarts = [];
                     this.bowTieRoundInput = '';
-                    this.activePlayer = (this.activePlayer + 1) % this.players.length;
-                    if (this.activePlayer === 0) {
-                        this.bowTieRoundIndex += 1;
+                    if (this.scoreCorrectionReturnPlayer !== null) {
+                        this.activePlayer = this.scoreCorrectionReturnPlayer;
+                        this.scoreCorrectionReturnPlayer = null;
+                    } else {
+                        this.activePlayer = (this.activePlayer + 1) % this.players.length;
+                        if (this.activePlayer === 0) {
+                            this.bowTieRoundIndex += 1;
+                        }
                     }
 
                     // Game over check when all 12 rounds are finished
@@ -2220,9 +2492,15 @@
                  * 0 = '-' (empty)
                  * 1 = '/' (single slash)
                  * 2 = 'X' (cross)
-                 * 3+ = '⨷' (closed circle with cross)
+                 * 3+ = '⨷' (closed circle with cross); Double-Out displays at most two closed circles.
                  */
                 renderMarks(marks) {
+                    if (this.getCricketMarksToClose() === 6) {
+                        const count = Math.min(6, Math.max(0, Number(marks) || 0));
+                        const fullMarks = Math.floor(count / 3);
+                        const remainder = count % 3;
+                        return '⨷'.repeat(fullMarks) + (remainder === 1 ? '/' : (remainder === 2 ? 'X' : ''));
+                    }
                     if (marks === 0) return '-';
                     if (marks === 1) return '/';
                     if (marks === 2) return 'X';
@@ -2249,8 +2527,8 @@
                  *    The click does NOT count as a dart and displays an alert in red font above UNDO and ENTER.
                  * 2. Turn darts limit check: A player cannot exceed 3 darts per turn.
                  * 3. Valid hit: Saves undo state, increments marks and turn darts.
-                 * 4. Point Scoring: If at least one opponent has not closed the target (< 3 marks),
-                 *    extra marks beyond 3 score points immediately. Points are never wiped out unless UNDO is pressed.
+                 * 4. Point Scoring: If every opponent has not closed the target,
+                 *    marks beyond the selected closing threshold score immediately. Points are never wiped out unless UNDO is pressed.
                  */
                 hitCricket(playerIndex, target, multiplier) {
                     this.x01BustMessage = '';
@@ -2258,23 +2536,24 @@
                     if (!p) return;
 
                     const otherPlayers = this.players.filter((_, idx) => idx !== playerIndex);
+                    const marksToClose = this.getCricketMarksToClose();
                     // In 3-Way Cricket, when a player has closed a non-Bull target, other players can NOT score on it.
                     // Bulls remain scoreable regardless of how many players have closed them.
-                    // Therefore, active player can only score points if NO other player has closed it (all opponents < 3 marks).
-                    // In Standard 2-player Cricket, player scores if the opponent has < 3 marks.
+                    // Therefore, active player can only score points if NO other player has closed it.
+                    // In Standard Cricket, the player scores only while all other players have the target open.
                     // Only the first user to close a target can get extra points,
                     // and only while ALL other users do not have that target closed.
                     const isThreeWayBull = this.isThreeWayCricketGameMode() && target === 'B';
-                    const canScore = isThreeWayBull || otherPlayers.every((opp) => (opp.marks[target] || 0) < 3);
+                    const canScore = isThreeWayBull || otherPlayers.every((opp) => (opp.marks[target] || 0) < marksToClose);
 
                     // 1. Closed target check:
                     // A target click cannot score points or add marks if:
-                    // a) Every player in the match has at least 3 marks on this target (closed for the game), OR
-                    // b) The active player already has >= 3 marks AND cannot score points on it
+                    // a) Every player in the match has enough marks on this target to close it, OR
+                    // b) The active player already has enough marks to close it AND cannot score points on it
                     //    (e.g. in 3-Way Cricket another player has closed it).
                     // For a closed non-Bull target, the click does not count as a dart and shows a warning.
-                    const isClosedForGame = !isThreeWayBull && this.players.length > 0 && this.players.every((player) => (player.marks[target] || 0) >= 3);
-                    const isClosedForActivePlayer = (p.marks[target] || 0) >= 3 && !canScore;
+                    const isClosedForGame = !isThreeWayBull && this.players.length > 0 && this.players.every((player) => (player.marks[target] || 0) >= marksToClose);
+                    const isClosedForActivePlayer = (p.marks[target] || 0) >= marksToClose && !canScore;
 
                     if (isClosedForGame || isClosedForActivePlayer) {
                         this.cricketHitLimitMessage = `${target} is already closed, select UNDO or ENTER or another number to continue`;
@@ -2305,15 +2584,15 @@
                     this.cricketRoundInput = this.cricketRoundInput ? `${this.cricketRoundInput} ${hitToken}` : hitToken;
 
                     // 4. Scoring logic (for ALL Cricket games):
-                    // In Cricket, a player scores points for any marks earned beyond 3 IF scoring is permitted:
-                    // - Standard Cricket: At least one opponent has not yet closed the target (< 3 marks).
+                    // In Cricket, a player scores points for any marks earned beyond the closing threshold IF scoring is permitted:
+                    // - Standard Cricket: All opponents must still have the target open.
                     // - 3-Way Cricket: When a player has closed a non-Bull target, other players can NOT score on it.
                     //   Bulls remain scoreable after any player closes them.
                     // Once earned, points are permanently kept and NEVER wiped out when an opponent closes
                     // the target later. Scores are only rolled back when UNDO is clicked.
                     if (canScore) {
-                        const prevScoringMarks = Math.max(0, prevMarks - 3);
-                        const newScoringMarks = Math.max(0, newMarks - 3);
+                        const prevScoringMarks = Math.max(0, prevMarks - marksToClose);
+                        const newScoringMarks = Math.max(0, newMarks - marksToClose);
                         const newlyScoredMarks = newScoringMarks - prevScoringMarks;
                         if (newlyScoredMarks > 0) {
                             const targetValue = target === 'B' ? 25 : Number(target);
@@ -2340,7 +2619,8 @@
 
                     // Cricket win condition: all targets closed AND score >= all other players
                     const cricketTargets = [20, 19, 18, 17, 16, 15, 'B'];
-                    const allClosed = cricketTargets.every(t => (current.marks[t] || 0) >= 3);
+                    const marksToClose = this.getCricketMarksToClose();
+                    const allClosed = cricketTargets.every(t => (current.marks[t] || 0) >= marksToClose);
                     if (allClosed) {
                         const currentScore = Number(current.cricketScore) || 0;
                         const allOthersLowerOrEqual = this.players.every((p, idx) =>
