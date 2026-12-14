@@ -805,7 +805,7 @@
                 cricketTurnMarks: {},              // Targets hit by the active player during the current Cricket turn
                 cricketHitLimitMessage: '',        // Alert message for Cricket (closed target or 3-dart limit)
                 x01BustMessage: '',                // Alert message for X01 (Bust or max score 180)
-                flashingPlayerIndexes: [],         // Indices of players whose scores are currently flashing yellow (turn score flashes stay until ENTER; winner/tie flashes last 5 seconds)
+                flashingPlayerIndexes: [],         // Indices of players whose scores are currently flashing yellow (turn score flashes stay until ENTER; winner/tie flashes last 10 seconds)
                 flashTimeoutId: null,              // Timeout handle for clearing score flash animation
                 // Shanghai state
                 shanghaiRoundIndex: 0,             // Current round index (0-9, representing targets 1-10)
@@ -1194,12 +1194,12 @@
                 },
 
                 /**
-                 * Flashes one or more player scores in yellow for a set duration (default 5 seconds),
+                 * Flashes one or more player scores in yellow for a set duration (default 10 seconds),
                  * then clears the highlight automatically. Used for winner / tied-game highlights.
                  * @param {number[]} indexes - Player indices to flash
-                 * @param {number} durationMs - How long the flash stays visible (default 5000ms)
+                 * @param {number} durationMs - How long the flash stays visible (default 10000ms)
                  */
-                flashScoreIndexes(indexes, durationMs = 5000) {
+                flashScoreIndexes(indexes, durationMs = 10000) {
                     if (this.flashTimeoutId) {
                         clearTimeout(this.flashTimeoutId);
                         this.flashTimeoutId = null;
@@ -1213,9 +1213,9 @@
                     }, durationMs);
                 },
 
-                /** Flashes the winning player's score in yellow for 5 seconds */
+                /** Flashes the winning player's score in yellow for 10 seconds */
                 flashWinner(playerIndex) {
-                    this.flashScoreIndexes([playerIndex], 5000);
+                    this.flashScoreIndexes([playerIndex], 10000);
                 },
 
                 /**
@@ -1580,7 +1580,7 @@
                         this.shanghaiMessage = '';
                         this.winMessage = `🎯 SHANGHAI! ${p.name} wins with a Single, Double & Triple on ${target}! Click New Match to start a new game.`;
                         this.isGameOver = true;
-                        this.flashWinner(idx);  // Flash winner's score in yellow for 5 seconds
+                        this.flashWinner(idx);  // Flash winner's score in yellow for 10 seconds
                     } else if (newDarts >= 3) {
                         this.shanghaiMessage = '3 darts thrown — press ENTER to submit or UNDO to correct';
                     }
@@ -1737,7 +1737,7 @@
                     if (tiedPlayers.length > 1) {
                         this.winMessage = 'Game Tied between players';
                         this.isGameOver = true;
-                        this.flashScoreIndexes(tiedPlayers.map((entry) => entry.index), 5000);
+                        this.flashScoreIndexes(tiedPlayers.map((entry) => entry.index), 10000);
                         return true;
                     }
 
@@ -2215,14 +2215,14 @@
                         if (tiedPlayers.length > 1) {
                             this.winMessage = 'Game Tied between players';
                             this.isGameOver = true;
-                            this.flashScoreIndexes(tiedPlayers.map((entry) => entry.index), 5000);
+                            this.flashScoreIndexes(tiedPlayers.map((entry) => entry.index), 10000);
                             return;
                         }
 
                         const winner = tiedPlayers[0];
                         this.winMessage = 'Player ' + winner.pl.name + ' won!';
                         this.isGameOver = true;
-                        this.flashWinner(winner.index);  // Flash winner's score in yellow for 5 seconds
+                        this.flashWinner(winner.index);  // Flash winner's score in yellow for 10 seconds
                         // After a win/tie the score is kept (not reset to zero) so UNDO can still
                         // roll back previous turns. Select New Match to start a new game.
                     }
@@ -2383,7 +2383,7 @@
                     if (p.score === 0) {
                         this.winMessage = `${p.name} WINS THE LEG! Click New Match to start a new game.`;
                         this.isGameOver = true;  // Disable buttons after win
-                        this.flashWinner(actingPlayer);  // Flash winner's score in yellow for 5 seconds
+                        this.flashWinner(actingPlayer);  // Flash winner's score in yellow for 10 seconds
                         // Show the win message in the message space - persists until NEW MATCH is hit
                         this.saveUndoStateSnapshot();
                         return;
@@ -2685,7 +2685,7 @@
                         if (allOthersLowerOrEqual) {
                             this.winMessage = `${current.name} WINS THE MATCH! Click New Match to start a new game.`;
                             this.isGameOver = true;
-                            this.flashWinner(this.activePlayer);  // Flash winner's score in yellow for 5 seconds
+                            this.flashWinner(this.activePlayer);  // Flash winner's score in yellow for 10 seconds
                             this.saveUndoStateSnapshot();
                             return;
                         }
