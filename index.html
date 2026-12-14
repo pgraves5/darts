@@ -160,8 +160,7 @@
             </template>
 
             <!-- Player Name Configuration Grid:
-                 Uses :key="gameMode + '-' + index" so when Game Mode changes, inputs re-mount
-                 cleanly with the default names (P1, P2, etc.) -->
+                 Inputs re-mount when Game Mode changes while retaining configured player names. -->
             <div :class="getPlayerNameSetupGridClasses()" class="grid gap-3 mb-4">
                 <template x-for="(slot, index) in getPlayerSlots()" :key="gameMode + '-' + index">
                     <div>
@@ -290,7 +289,7 @@
                     </div>
                 </template>
 
-                <!-- BOWTIE GAME BOARD & KEYPAD (scaled 20%)
+                <!-- BOWTIE GAME BOARD & KEYPAD (compact target column and enlarged number keys)
                      BowTie consists of 12 rounds: Free, 20, 19, Double, 18, 17, Treble, 16, 15, 3 Color, BT, Bull.
                      Scores halve if a player fails to score in a round. -->
                 <template x-if="isBowTieGameMode()">
@@ -304,23 +303,23 @@
                             <button @click="showRecap = true" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-bold text-white shadow hover:bg-indigo-500">Recap</button>
                         </div>
 
-                        <div class="mt-2.5 grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 items-start">
-                            <!-- Left Column: 12 BowTie targets; the active target uses the active-player red fill -->
-                            <div class="flex flex-col gap-1.5 w-fit rounded-lg border border-slate-700 bg-slate-900/50 p-2">
-                                <div class="px-1 text-[11px] uppercase tracking-[0.18em] text-slate-400">TARGETS</div>
+                        <div class="mt-2.5 grid grid-cols-[5.25rem_minmax(0,1fr)] sm:grid-cols-[6rem_minmax(0,1fr)] gap-2.5 items-start">
+                            <!-- Narrow left column: 12 BowTie targets; the active target uses the active-player red fill -->
+                            <div class="flex flex-col gap-1.5 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900/50 p-1.5">
+                                <div class="px-0.5 text-[10px] uppercase tracking-[0.12em] text-slate-400">TARGETS</div>
                                 <template x-for="(target, index) in [
-                                    'Free', 20, 19, 'Double (D)', 18, 17, 'Treble (T)',
-                                    16, 15, '3 Color', 'BowTie (BT)', 'Bull (B)'
+                                    'Free', 20, 19, 'Double', 18, 17, 'Treble',
+                                    16, 15, '3 Color', 'BowTie', 'Bull'
                                 ]" :key="index">
                                     <button
                                         type="button"
-                                        :disabled="isGameOver || scoreCorrectionReturnPlayer !== null || ['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)"
-                                        @click="if (scoreCorrectionReturnPlayer === null && !['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)) addBowTieRoundTarget(target)"
+                                        :disabled="isGameOver || scoreCorrectionReturnPlayer !== null || ['Free', 'Treble', 'Double', '3 Color', 'BowTie'].includes(target)"
+                                        @click="if (scoreCorrectionReturnPlayer === null && !['Free', 'Treble', 'Double', '3 Color', 'BowTie'].includes(target)) addBowTieRoundTarget(target)"
                                         :class="[
-                                            'block w-full whitespace-nowrap rounded-md border border-slate-600 px-2 py-2 font-black hover:brightness-110 focus:outline-none active:scale-[0.98]',
-                                            [20, 19, 18, 17, 16, 15].includes(target) ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl',
-                                            isCurrentBowTieTarget(target) ? 'bg-red-500/30 text-white border-red-400 shadow-[0_0_0_2px_rgba(254,202,202,0.9),0_0_16px_rgba(239,68,68,0.7)] ring-2 ring-red-200/90' : ([20, 19, 18, 17, 16, 15, 'Bull (B)'].includes(target) ? 'bg-slate-700/90 text-slate-400 opacity-50' : 'bg-slate-700/90 text-slate-100'),
-                                            ['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)
+                                            'block w-full rounded-md border border-slate-600 px-1 py-2 font-black leading-tight hover:brightness-110 focus:outline-none active:scale-[0.98]',
+                                            [20, 19, 18, 17, 16, 15].includes(target) ? 'text-3xl sm:text-4xl' : 'text-base sm:text-lg',
+                                            isCurrentBowTieTarget(target) ? 'bg-red-500/30 text-white border-red-400 shadow-[0_0_0_2px_rgba(254,202,202,0.9),0_0_16px_rgba(239,68,68,0.7)] ring-2 ring-red-200/90' : ([20, 19, 18, 17, 16, 15, 'Bull'].includes(target) ? 'bg-slate-700/90 text-slate-400 opacity-50' : 'bg-slate-700/90 text-slate-100'),
+                                            ['Free', 'Treble', 'Double', '3 Color', 'BowTie'].includes(target)
                                                 ? (isCurrentBowTieTarget(target) ? 'cursor-not-allowed' : 'text-slate-400 opacity-50 cursor-not-allowed')
                                                 : ''
                                         ]"
@@ -349,28 +348,28 @@
                                     </template>
                                 </div>
 
-                                <!-- BowTie Numeric Keypad (4 columns x 4 rows; scaled 20%):
+                                <!-- BowTie Numeric Keypad (4 columns x 4 rows, with enlarged number keys):
                                      Col 1-3: Numbers 0-9 and operators (+, *)
                                      Col 4: Row 1 = Delete, Row 2 = CLEAR, Row 3 = UNDO, Row 4 = dynamic MISS/ENTER -->
                                 <div class="grid grid-cols-4 gap-2 my-2">
-                                    <button @click="pressKey('1')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">1</button>
-                                    <button @click="pressKey('2')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">2</button>
-                                    <button @click="pressKey('3')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">3</button>
+                                    <button @click="pressKey('1')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-5xl sm:text-6xl font-bold py-2 rounded-lg disabled:opacity-40">1</button>
+                                    <button @click="pressKey('2')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-5xl sm:text-6xl font-bold py-2 rounded-lg disabled:opacity-40">2</button>
+                                    <button @click="pressKey('3')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-5xl sm:text-6xl font-bold py-2 rounded-lg disabled:opacity-40">3</button>
                                     <button @click="pressKey('back')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-red-900/60 hover:bg-red-800 text-[15.6px] font-bold py-2 rounded-lg text-red-300 disabled:opacity-40">Delete</button>
 
-                                    <button @click="pressKey('4')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">4</button>
-                                    <button @click="pressKey('5')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">5</button>
-                                    <button @click="pressKey('6')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">6</button>
+                                    <button @click="pressKey('4')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-5xl sm:text-6xl font-bold py-2 rounded-lg disabled:opacity-40">4</button>
+                                    <button @click="pressKey('5')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-5xl sm:text-6xl font-bold py-2 rounded-lg disabled:opacity-40">5</button>
+                                    <button @click="pressKey('6')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-5xl sm:text-6xl font-bold py-2 rounded-lg disabled:opacity-40">6</button>
                                     <button @click="clearBowTieRoundInput()" :disabled="scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-600 hover:bg-slate-500 text-[15.6px] font-bold py-2 rounded-lg text-slate-100 disabled:opacity-40">CLEAR</button>
 
-                                    <button @click="pressKey('7')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">7</button>
-                                    <button @click="pressKey('8')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">8</button>
-                                    <button @click="pressKey('9')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">9</button>
+                                    <button @click="pressKey('7')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-5xl sm:text-6xl font-bold py-2 rounded-lg disabled:opacity-40">7</button>
+                                    <button @click="pressKey('8')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-5xl sm:text-6xl font-bold py-2 rounded-lg disabled:opacity-40">8</button>
+                                    <button @click="pressKey('9')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-5xl sm:text-6xl font-bold py-2 rounded-lg disabled:opacity-40">9</button>
                                     <button @click="undo()" class="keypad-btn bg-yellow-600 hover:bg-yellow-500 text-[15.6px] font-bold py-2 rounded-lg text-yellow-50">UNDO</button>
 
-                                    <button @click="pressKey('+')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg text-yellow-300 disabled:opacity-40">+</button>
-                                    <button @click="pressKey('0')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg disabled:opacity-40">0</button>
-                                    <button @click="pressKey('*')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-4xl font-bold py-2 rounded-lg text-yellow-300 disabled:opacity-40">×</button>
+                                    <button @click="pressKey('+')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-5xl sm:text-6xl font-bold py-2 rounded-lg text-yellow-300 disabled:opacity-40">+</button>
+                                    <button @click="pressKey('0')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-5xl sm:text-6xl font-bold py-2 rounded-lg disabled:opacity-40">0</button>
+                                    <button @click="pressKey('*')" :disabled="isGameOver || scoreCorrectionReturnPlayer !== null" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-5xl sm:text-6xl font-bold py-2 rounded-lg text-yellow-300 disabled:opacity-40">×</button>
                                     <button @click="submitBowTieTurn()" :disabled="isGameOver || winMessage !== ''" class="keypad-btn bg-green-600 hover:bg-green-500 text-[15.6px] font-bold py-2 rounded-lg shadow transition-colors disabled:opacity-40" x-text="scoreCorrectionReturnPlayer !== null ? (String(scoreCorrectionValue ?? '').trim() ? 'ENTER' : 'MISS') : ((bowTieRoundInput.trim() || bowTieDarts.length > 0) ? 'ENTER' : 'MISS')"></button>
                                 </div>
 
@@ -799,7 +798,7 @@
                 bowTieRoundIndex: 0,               // Current active round index in BowTie (0 to 11)
                 bowTieDarts: [],                   // Recorded darts thrown in the current BowTie round
                 bowTieRoundInput: '',              // Text expression for BowTie round score
-                bowTieMessage: '',                 // Validation / alert message for BowTie (max score: 150 Bull, 9x target for 20-15)
+                bowTieMessage: '',                 // Validation / alert message for BowTie scoring and input
                 cricketRoundInput: '',             // Recorded button clicks for current Cricket turn (e.g. 'T20 D19 18')
                 cricketTurnMarks: {},              // Targets hit by the active player during the current Cricket turn
                 cricketHitLimitMessage: '',        // Alert message for Cricket (closed target or 3-dart limit)
@@ -1244,7 +1243,10 @@
                     return this.isThreeWayCricketGameMode() && this.threeWayCricketRule === 'Double-Out' ? 6 : 3;
                 },
 
-                /** Determines whether the current player's Cricket controls should be disabled for a target. */
+                /**
+                 * Disables a target when every player has closed it, or when the active player has
+                 * closed it and at least one opponent has also closed it.
+                 */
                 isCricketTargetDisabled(target) {
                     if (!this.isCricketGameMode() || (this.isThreeWayCricketGameMode() && target === 'B')) return false;
 
@@ -1252,14 +1254,20 @@
                     const isClosedByAll = this.players.length > 0 && this.players.every(
                         (player) => (player.marks[target] || 0) >= marksToClose
                     );
-                    if (!this.isThreeWayCricketGameMode()) return isClosedByAll;
-
-                    const current = this.players[this.activePlayer];
-                    if (!current) return isClosedByAll;
-
                     const playersClosed = this.players.filter(
                         (player) => (player.marks[target] || 0) >= marksToClose
                     ).length;
+                    if (this.isStandardCricketGameMode()) {
+                        const current = this.players[this.activePlayer];
+                        return isClosedByAll || (
+                            !!current &&
+                            (current.marks[target] || 0) >= marksToClose &&
+                            playersClosed > 1
+                        );
+                    }
+
+                    const current = this.players[this.activePlayer];
+                    if (!current) return isClosedByAll;
                     return isClosedByAll || (
                         (current.marks[target] || 0) >= marksToClose && playersClosed >= 2
                     );
@@ -1314,9 +1322,12 @@
                     return 'grid-cols-2';
                 },
 
-                /** CSS grid classes for the live scoreboard header */
+                /** CSS grid classes for the live scoreboard header; Standard Cricket shows up to four players in one row. */
                 getPlayerGridClasses() {
                     const count = this.players.length || this.playerCount || 2;
+                    if (this.isStandardCricketGameMode()) {
+                        return 'grid-cols-' + count;
+                    }
                     if (count <= 2) return 'grid-cols-2';
                     if (count === 3) return 'grid-cols-3';
                     if (count <= 4) return 'grid-cols-2';
@@ -1331,11 +1342,11 @@
                 },
 
                 /**
-                 * Sanitizes and updates a player's name during setup (uppercase, alphanumeric only).
+                 * Sanitizes and updates a player's name during setup (uppercase, with limited punctuation).
                  */
                 setPlayerName(index, value, event) {
                     const maxLength = this.getPlayerNameMaxLength();
-                    const nextValue = String(value || '').replace(/[^A-Za-z0-9]/g, '').slice(0, maxLength).toUpperCase();
+                    const nextValue = String(value || '').replace(/[^A-Za-z0-9:.\/-]/g, '').slice(0, maxLength).toUpperCase();
                     if (event && event.target) {
                         event.target.value = nextValue;
                     }
@@ -1349,26 +1360,21 @@
 
                 /**
                  * Triggered when the user selects a new "Game Mode" on the setup screen.
-                 * Sets the default number of players appropriate for the chosen mode,
-                 * and resets Player Names back to their default values (P1, P2, etc.).
+                 * Preserves the current player count when supported, otherwise uses
+                 * the destination mode's limit while keeping configured names.
                  */
                 handleGameModeChange() {
-                    // Set default player count appropriate for selected mode
+                    const previousPlayerCount = Number(this.playerCount) || 2;
+                    const maxPlayerCount = this.getMaxPlayerCount();
+
                     if (this.isThreeWayCricketGameMode()) {
                         this.playerCount = 3;
-                    } else if (this.isStandardCricketGameMode()) {
-                        this.playerCount = 2;
-                    } else if (['201', '101'].includes(String(this.gameMode))) {
-                        this.playerCount = 1;
-                    } else if (this.isX01GameMode()) {
-                        this.playerCount = 2;
-                    } else if (this.isBowTieGameMode()) {
-                        this.playerCount = 2;
-                    } else if (this.isShanghaiGameMode()) {
-                        this.playerCount = 2;
+                    } else if (previousPlayerCount <= maxPlayerCount) {
+                        this.playerCount = previousPlayerCount;
+                    } else {
+                        this.playerCount = maxPlayerCount;
                     }
-                    // Reset player names back to defaults (P1, P2, P3, etc.)
-                    this.setupPlayerNames(true);
+                    this.setupPlayerNames(false);
                 },
 
                 /** Returns starting score for X01 modes (e.g. 501 for '501', 0 for others) */
@@ -1792,15 +1798,15 @@
                         { key: 'free', label: 'Free', type: 'free' },
                         { key: '20', label: '20', type: 'target', target: 20 },
                         { key: '19', label: '19', type: 'target', target: 19 },
-                        { key: 'double', label: 'Double (D)', type: 'anyDouble' },
+                        { key: 'double', label: 'Double', type: 'anyDouble' },
                         { key: '18', label: '18', type: 'target', target: 18 },
                         { key: '17', label: '17', type: 'target', target: 17 },
-                        { key: 'treble', label: 'Treble (T)', type: 'anyTreble' },
+                        { key: 'treble', label: 'Treble', type: 'anyTreble' },
                         { key: '16', label: '16', type: 'target', target: 16 },
                         { key: '15', label: '15', type: 'target', target: 15 },
                         { key: '3color', label: '3 Color', type: 'threeColor' },
-                        { key: 'bt', label: 'BowTie (BT)', type: 'bowtie' },
-                        { key: 'bull', label: 'Bull (B)', type: 'bull' }
+                        { key: 'bt', label: 'BowTie', type: 'bowtie' },
+                        { key: 'bull', label: 'Bull', type: 'bull' }
                     ];
                 },
 
@@ -1822,8 +1828,8 @@
                 /** Returns index 0-11 for a target label in BowTie */
                 getBowTieTargetIndex(target) {
                     const targets = [
-                        'Free', 20, 19, 'Double (D)', 18, 17, 'Treble (T)',
-                        16, 15, '3 Color', 'BowTie (BT)', 'Bull (B)'
+                        'Free', 20, 19, 'Double', 18, 17, 'Treble',
+                        16, 15, '3 Color', 'BowTie', 'Bull'
                     ];
                     const token = String(target || '').trim();
                     return targets.findIndex((item) => String(item).trim() === token);
@@ -1886,14 +1892,14 @@
                     if (!this.isBowTieGameMode()) return;
                     this.x01BustMessage = '';
                     this.bowTieMessage = '';
-                    if (['Free', 'Treble (T)', 'Double (D)', '3 Color', 'BowTie (BT)'].includes(target)) return;
+                    if (['Free', 'Treble', 'Double', '3 Color', 'BowTie'].includes(target)) return;
 
                     const normalizedTarget = typeof target === 'string' ? target.trim() : String(target);
-                    const value = normalizedTarget === 'Bull (B)' || normalizedTarget === 'B' ? 25 : Number(normalizedTarget);
+                    const value = normalizedTarget === 'Bull' || normalizedTarget === 'B' ? 25 : Number(normalizedTarget);
                     const current = (this.bowTieRoundInput || '').trim();
-                    const token = normalizedTarget === 'Bull (B)' || normalizedTarget === 'B'
+                    const token = normalizedTarget === 'Bull' || normalizedTarget === 'B'
                         ? 'B'
-                        : (normalizedTarget === 'Treble (T)' ? 'T' : (normalizedTarget === 'Double (D)' ? 'D' : (normalizedTarget === '3 Color' ? '3C' : (normalizedTarget === 'BT' ? 'BT' : (normalizedTarget === 'Free' ? 'FREE' : String(value))))));
+                        : (normalizedTarget === 'Treble' ? 'T' : (normalizedTarget === 'Double' ? 'D' : (normalizedTarget === '3 Color' ? '3C' : (normalizedTarget === 'BowTie' ? 'BT' : (normalizedTarget === 'Free' ? 'FREE' : String(value))))));
 
                     const separator = current ? (/[+*]$/.test(current) ? ' ' : ' + ') : '';
                     this.bowTieRoundInput = `${current}${separator}${token}`;
@@ -2035,7 +2041,7 @@
 
                 /**
                  * Submits the active player's BowTie turn.
-                 * Enforces BowTie round-specific score limits or replaces a selected player's score.
+                 * Validates round entries and score limits, or replaces a selected player's score.
                  */
                 submitBowTieTurn() {
                     if (!this.isBowTieGameMode()) return;
@@ -2076,10 +2082,40 @@
                     const sumPoints = (items) => items.reduce((total, dart) => total + (Number(dart.value) || 0) * (Number(dart.multiplier) || 1), 0);
 
                     const enteredPoints = sumPoints(darts);
+                    const scoreInputEntered = String(this.bowTieRoundInput || '').trim() !== '' || this.bowTieDarts.length > 0;
+                    const correctionInstruction = ' Use CLEAR or DELETE to fix it, then press ENTER again.';
 
-                    // Target rounds (20-15) and Bullseye: when the entry uses + or x, every calculated/entered
-                    // score must be evenly divided by the target number (no remainder). If any part is not
-                    // divisible, the whole round fails.
+                    if (scoreInputEntered && round.type === 'target') {
+                        const target = Number(round.target);
+                        const allDartsMatchTarget = darts.length > 0 && darts.every((dart) => {
+                            const value = Number(dart.value);
+                            return value === target || (value > 0 && value % target === 0);
+                        });
+                        if (!allDartsMatchTarget) {
+                            this.bowTieMessage = darts.length === 0
+                                ? `No valid score was entered for the ${target} target round, so it does not count.${correctionInstruction}`
+                                : `At least one entered score is not a hit on the ${target} target, so it does not count.${correctionInstruction}`;
+                            return;
+                        }
+                    }
+
+                    if (scoreInputEntered && round.type === 'anyTreble' && (darts.length === 0 || enteredPoints % 3 !== 0)) {
+                        this.bowTieMessage = darts.length === 0
+                            ? `No valid score was entered for the Treble round, so it does not count.${correctionInstruction}`
+                            : `The entered score (${enteredPoints}) is not divisible by 3, so it does not count for the Treble round.${correctionInstruction}`;
+                        return;
+                    }
+
+                    if (scoreInputEntered && round.type === 'anyDouble' && (darts.length === 0 || enteredPoints % 2 !== 0)) {
+                        this.bowTieMessage = darts.length === 0
+                            ? `No valid score was entered for the Double round, so it does not count.${correctionInstruction}`
+                            : `The entered score (${enteredPoints}) is not divisible by 2, so it does not count for the Double round.${correctionInstruction}`;
+                        return;
+                    }
+
+                    // For target, treble, and double rounds, reject entered scores that would otherwise
+                    // be ignored by round scoring and explain how to correct them.
+                    // In target rounds and Bullseye, + or x entries must also be divisible by the target.
                     const usesOperator = /[+*xX]/.test(String(this.bowTieRoundInput || ''));
                     if ((round.type === 'target' || round.type === 'bull') && usesOperator) {
                         const t = round.type === 'bull' ? 25 : Number(round.target);
@@ -2094,6 +2130,13 @@
                     let maxScore = 180;
                     if (round.type === 'bull') maxScore = 150;
                     else if (round.type === 'target') maxScore = 9 * Number(round.target);
+
+                    // The BowTie round requires at least 39 points when a score is entered; blank input remains MISS.
+                    const bowTieScoreEntered = darts.length > 0 && String(this.bowTieRoundInput || '').trim() !== '';
+                    if (round.type === 'bowtie' && bowTieScoreEntered && enteredPoints < 39) {
+                        this.bowTieMessage = 'BowTie round score must be greater than 38. Please correct the score and try ENTER again';
+                        return;
+                    }
 
                     if (enteredPoints > maxScore) {
                         this.bowTieMessage = `The max score is ${maxScore}, please correct the score and try ENTER again`;

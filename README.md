@@ -20,18 +20,13 @@ A responsive, browser-based darts scoreboard application supporting **X01 Games*
 
 ### Starting a Match
 1. **Game Mode**: Choose from **601, 501, 401, 301, 201, 101, Standard Cricket, 3-Way Cricket, BowTie,** or **Shanghai**.
-2. **Player Count Defaults**:
-   - Selecting an X01 game (601, 501, 401, 301) defaults to **2 Players** (supports 1–4 players).
-   - Selecting 201 or 101 defaults to **1 Player** (supports 1–4 players).
-   - Selecting Standard Cricket defaults to **2 Players** (supports 1–4 players).
-   - Selecting 3-Way Cricket defaults to **3 Players** (fixed at 3).
-   - Selecting BowTie defaults to **2 Players** (supports 1–16 players).
-   - Selecting Shanghai defaults to **2 Players** (supports 1–16 players).
-3. **Player Name Defaults**:
-   - Selecting a new **Game Mode** automatically resets player names back to their defaults (`P1`, `P2`, `P3`, etc.).
-   - Players can customize names prior to starting the match.
-   - Names are automatically sanitized to uppercase alphanumeric characters.
-   - Name length limits: Up to 5 characters in BowTie and games with up to 4 players; 3 characters in other games with 5 or more players.
+2. **Player Count**:
+   - X01 and Standard Cricket support 1–4 players; 3-Way Cricket always uses 3 players; BowTie and Shanghai support 1–16 players.
+   - When switching game modes, the current player count is preserved if supported by the destination mode. Otherwise, it is reduced to that mode's maximum.
+3. **Player Names**:
+   - Names are preserved when switching game modes. Any newly added player slots use defaults (`P1`, `P2`, `P3`, etc.).
+   - Names are automatically converted to uppercase and may contain letters, numbers, and `:`, `-`, `/`, or `.`.
+   - Name length limits: up to 5 characters in BowTie and games with up to 4 players; 3 characters in other games with 5 or more players.
 4. **Starting Mode (X01 Only)**: Choose between **Straight-in** (score counts immediately) and **Double-in** (must hit a double to begin scoring).
 5. **3-Way Cricket Rules**: Choose **Standard** (3 marks to close) or **Double-Out** (6 marks to close and begin scoring). Standard is selected by default.
 6. Select **START MATCH** to begin live scoring.
@@ -119,7 +114,8 @@ The 7 active targets are **20, 19, 18, 17, 16, 15, and Bullseye (B)**.
 ### Closed-for-Game Rule
 - A target becomes **closed for the game** when **all players have earned 3 or more marks on it**.
 - Once closed for the game, no player can score points on that number.
-- The target's T, single, and D controls are grayed out and disabled once all players have closed it.
+- The target's T, single, and D controls are grayed out for the active player once all players have closed it, or when the active player and at least one other player have closed it.
+- If the active player has not closed the target, its controls remain active so they can add marks, even if other players have closed it.
 - Closed target controls are disabled. If a target attempt is rejected by the closed-target guard:
   - The click does **not** count as a dart (turn darts do not increment).
   - No marks or scores are altered.
@@ -133,6 +129,7 @@ The 7 active targets are **20, 19, 18, 17, 16, 15, and Bullseye (B)**.
 - **UNDO**: Reverts the last recorded hit and its associated points.
 - The turn submit button shows **MISS** until a hit is recorded, then changes to **ENTER**; selecting **MISS** submits the turn without a hit.
 - **ENTER**: Finalizes the 3-dart turn and passes the turn to the next player.
+- **Four-player layout**: Standard Cricket displays all four player names and scores in one row.
 - The **Score for round** input box (e.g. `T20 D19 18`) and its label are enlarged (**2 sizes larger**) for easy readability.
 - The alert line reserves spacing (`\u00A0`) so the UNDO and ENTER buttons remain large and never squish under the board.
 
@@ -168,15 +165,15 @@ Navigate through a sequence of **12 specific target rounds**. Players aim to max
 1. **Free**: Any dart that hits the board scores face value. If no dart hits a scoring segment, the player's score is halved.
 2. **20**: Only hits on segment 20 (single, double, or treble) score points.
 3. **19**: Only hits on segment 19 score points.
-4. **Double (D)**: The entered round total must be positive and **divisible by 2**.
+4. **Double**: The entered round total must be positive and **divisible by 2**.
 5. **18**: Only hits on segment 18 score points.
 6. **17**: Only hits on segment 17 score points.
-7. **Treble (T)**: The entered round total must be positive and **divisible by 3**.
+7. **Treble**: The entered round total must be positive and **divisible by 3**.
 8. **16**: Only hits on segment 16 score points.
 9. **15**: Only hits on segment 15 score points.
 10. **3 Color**: Any positive entered round total qualifies.
-11. **BowTie (BT)**: Any positive entered round total qualifies.
-12. **Bull (B)**: Single Bull scores 25 points; Double Bull scores 50 points.
+11. **BowTie**: An entered round score must be greater than 38 (at least 39). Leaving the entry blank and selecting **MISS** is still allowed.
+12. **Bull**: Single Bull scores 25 points; Double Bull scores 50 points.
 
 ### The Halving Penalty
 - If a player fails to make a qualifying hit during a round (or scores 0 points), their accumulated score is **cut in half**.
@@ -186,12 +183,13 @@ Navigate through a sequence of **12 specific target rounds**. Players aim to max
 - **Active Round Indicator**: The current round is highlighted in red on the left-hand TARGETS list.
 - **Target Quick-Add**: Clicking buttons 20–15 or Bull in the left targets list appends the target value to the round input, adding ` + ` when there is already an entry.
 - **Score for Round Input**: The **Score for round** label and input text are enlarged (**2 sizes larger**) for easy readability. Enter scores as total points (e.g. `60`), space/comma separated hits (`20 20 18`), or multiplication expressions (`20*3`).
-- **Target Round Validation**: For rounds 20–15 and Bull, entries containing `+`, `*`, or `x` are accepted only when every calculated entry is divisible by that round's target value (25 for Bull).
+- **Target Round Validation**: In rounds 20–15, every entered score must be evenly divisible by that round's target value. Invalid entries are rejected instead of silently ignored. In Double and Treble rounds, the entered total must be divisible by 2 or 3, respectively. Invalid target, Double, and Treble entries explain why they do not count and prompt the player to use **CLEAR** or **Delete** before re-entering. Each component of Bull arithmetic entries must be divisible by 25.
+- **BowTie Layout**: The target column uses compact labels (Double, Treble, BowTie, Bull), and the keypad number keys are enlarged.
 - **Numeric Keypad**:
   - Standard 0–9 keypad with arithmetic operators (`+`, `×`).
   - Column 4 contains **Delete** (Row 1), **CLEAR** (Row 2), **UNDO** (Row 3), and **ENTER/MISS** (Row 4, in the former SPACE position).
   - The submit button shows **MISS** until a score is recorded, then changes to **ENTER**. No SPACE button is used.
-- **Max Score Limit**: A turn is capped at 9 times the target for rounds 20–15 (for example, 180 in round 20); Bull is capped at 150 and other rounds at 180. Higher totals are rejected with a max-score message.
+- **Score Limits**: A round is capped at 9 times the target for rounds 20–15 (for example, 180 in round 20); Bull is capped at 150 and other rounds at 180. BowTie scores below 39 are rejected when entered. Higher-than-maximum totals are rejected with a max-score message.
 - **Winning**: After all players have completed Round 12 (Bull), the player with the highest overall BowTie score is declared the winner.
 - **Score Correction**: Select a player's scorecard to replace their total. The selected score turns red and a prompt names the player; enter the replacement and choose **ENTER**, or choose **MISS** to set it to zero. The active player returns to the one who was taking a turn before correction.
 - **Recap**: The indigo **Recap** button beside the player/round heading opens a per-target breakdown of each player's points and running total. The first target shows only its bold total; later targets show points in regular text with the bold, indented total below. A total is highlighted red for a zero-point target only when the previous total was above zero.
