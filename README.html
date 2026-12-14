@@ -103,7 +103,7 @@
                 <ul>
                     <li>Names are preserved when switching game modes. Any newly added player slots use defaults (<code>P1</code>, <code>P2</code>, <code>P3</code>, etc.).</li>
                     <li>Names are automatically converted to uppercase and may contain letters, numbers, and <code>:</code>, <code>-</code>, <code>/</code>, or <code>.</code>.</li>
-                    <li>Name length limits: up to 5 characters in BowTie and games with up to 4 players; 3 characters in other games with 5 or more players.</li>
+                    <li>Player names are limited to 4 characters in every game, regardless of player count.</li>
                 </ul>
             </li>
             <li><strong>Starting Mode (X01 Only)</strong>: Choose between <strong>Straight-in</strong> (score counts immediately) and <strong>Double-in</strong> (must hit a double to begin scoring).</li>
@@ -295,7 +295,7 @@
             <li><strong>Target Quick-Add</strong>: Clicking buttons 20&ndash;15 or Bull in the left targets list appends the target value to the round input, adding <code> + </code> when there is already an entry.</li>
             <li><strong>Score for Round Input</strong>: The <strong>Score for round</strong> label and input text are enlarged (<strong>2 sizes larger</strong>) for easy readability. Enter scores as total points (e.g. <code>60</code>), space/comma separated hits (<code>20 20 18</code>), or multiplication expressions (<code>20*3</code>).</li>
             <li><strong>Target Round Validation</strong>: In rounds 20&ndash;15, every entered score must be evenly divisible by that round&rsquo;s target value. Invalid entries are rejected instead of silently ignored. In Double and Treble rounds, the entered total must be divisible by 2 or 3, respectively. Invalid target, Double, and Treble entries explain why they do not count and prompt the player to use <strong>CLEAR</strong> or <strong>Delete</strong> before re-entering. Each component of Bull arithmetic entries must be divisible by 25.</li>
-            <li><strong>BowTie Layout</strong>: The target column uses compact labels (Double, Treble, BowTie, Bull), and the keypad number keys are enlarged.</li>
+            <li><strong>BowTie Layout</strong>: The target column uses compact labels (Double, Treble, BowTie, Bull), and the keypad number keys are enlarged. With 12 or fewer players, scorecard names and scores are 0.5rem larger; at 13 or more, they use their standard size.</li>
             <li><strong>Numeric Keypad</strong>:
                 <ul>
                     <li>Standard 0&ndash;9 keypad with arithmetic operators (<code>+</code>, <code>×</code>).</li>
@@ -317,6 +317,7 @@
         <h3>Setup &amp; Objective</h3>
         <ul>
             <li><strong>Players</strong>: 1&ndash;16.</li>
+            <li><strong>Player Scorecards</strong>: With 12 or fewer players, names and scores are 0.5rem larger; at 13 or more, they use their standard size.</li>
             <li><strong>Targets</strong>: Numbers 1 through 10, played in numerical order (Round 1 is 1s, Round 2 is 2s, up to Round 10).</li>
             <li><strong>Goal</strong>: Score the most points by the end of the final round, or end the game immediately by hitting a Shanghai.</li>
         </ul>

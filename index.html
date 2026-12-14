@@ -330,16 +330,17 @@
 
                             <!-- Right Column: Player scores grid, BowTie keypad, and turn input -->
                             <div class="flex flex-col">
-                                <!-- Multi-player Scorecards Grid (scaled 20%; select a scorecard to correct its total) -->
+                                <!-- Player names and scores grow by 0.5rem below 13 players; select a card to correct its total. -->
                                 <div class="grid gap-2">
                                     <template x-for="(row, rowIndex) in getBowTiePlayerRows()" :key="rowIndex">
                                         <div class="grid gap-2" :style="'grid-template-columns: repeat(' + row.length + ', minmax(0, 1fr))'">
                                             <template x-for="(player, index) in row" :key="player.index">
                                                 <div @click="selectPlayerForCorrection(player.index)" :class="activePlayer === player.index ? 'bg-red-500/30 border-t-4 border-red-500' : 'bg-slate-900/70'" class="min-w-0 rounded-lg border border-slate-700 px-1 py-2 text-center cursor-pointer">
-                                                    <div :class="'text-3xl font-bold uppercase tracking-wide truncate' + (activePlayer === player.index ? ' text-yellow-400' : ' text-white')" x-text="player.name"></div>
+                                                    <div :class="'text-3xl font-bold uppercase tracking-wide truncate' + (activePlayer === player.index ? ' text-yellow-400' : ' text-white')" :style="'font-size: ' + getPlayerScorecardFontSize('1.875rem')" x-text="player.name"></div>
                                                     <div
                                                         class="mt-1 font-black tracking-tight leading-none whitespace-nowrap"
                                                         :class="(activePlayer === player.index ? 'font-black ' : 'font-normal ') + (String(player.bowTieScore).length >= 4 ? 'text-3xl' : (String(player.bowTieScore).length === 3 ? 'text-4xl' : 'text-5xl')) + (scoreCorrectionReturnPlayer !== null && activePlayer === player.index ? ' text-red-500' : (flashingPlayerIndexes.includes(player.index) ? ' text-yellow-400 score-flash' : ' text-white'))"
+                                                        :style="'font-size: ' + getPlayerScorecardFontSize(String(player.bowTieScore).length >= 4 ? '1.875rem' : (String(player.bowTieScore).length === 3 ? '2.25rem' : '3rem'))"
                                                         x-text="player.bowTieScore"
                                                     ></div>
                                                 </div>
@@ -425,7 +426,7 @@
                             <button @click="showRecap = true" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-bold text-white shadow hover:bg-indigo-500">Recap</button>
                         </div>
 
-                        <!-- Player scorecards grid (up to 4 per row; select a scorecard to correct its total) -->
+                        <!-- Player scorecards grid (up to 4 per row; names and scores grow by 0.5rem below 13 players) -->
                         <div class="mt-2 grid gap-2" :style="'grid-template-columns: repeat(' + Math.min(players.length, 4) + ', minmax(0, 1fr))'">
                             <template x-for="(player, idx) in players" :key="idx">
                                 <div
@@ -433,10 +434,11 @@
                                     :class="activePlayer === idx ? 'bg-red-500/30 border-t-4 border-red-500' : (player.shanghaiEliminated ? 'bg-red-950/60 opacity-60' : 'bg-slate-900/70')"
                                     class="rounded-lg border border-slate-700 px-1 py-2 text-center min-w-0 cursor-pointer"
                                 >
-                                    <div :class="'text-2xl font-bold uppercase tracking-wide truncate' + (activePlayer === idx ? ' text-yellow-400' : ' text-white')" x-text="player.name"></div>
+                                    <div :class="'text-2xl font-bold uppercase tracking-wide truncate' + (activePlayer === idx ? ' text-yellow-400' : ' text-white')" :style="'font-size: ' + getPlayerScorecardFontSize('1.5rem')" x-text="player.name"></div>
                                     <div
                                         class="mt-1 font-black tracking-tight leading-none whitespace-nowrap"
                                         :class="scoreCorrectionReturnPlayer !== null && activePlayer === idx ? 'text-red-500 ' + (String(player.shanghaiScore).length >= 4 ? 'text-4xl' : (String(player.shanghaiScore).length === 3 ? 'text-5xl' : 'text-6xl')) : (player.shanghaiEliminated ? 'text-5xl text-red-400' : ((flashingPlayerIndexes.includes(idx) ? 'text-yellow-400 score-flash ' : 'text-white ') + (String(player.shanghaiScore).length >= 4 ? 'text-4xl' : (String(player.shanghaiScore).length === 3 ? 'text-5xl' : 'text-6xl'))))"
+                                        :style="'font-size: ' + getPlayerScorecardFontSize(scoreCorrectionReturnPlayer !== null && activePlayer === idx ? (String(player.shanghaiScore).length >= 4 ? '2.25rem' : (String(player.shanghaiScore).length === 3 ? '3rem' : '3.75rem')) : (player.shanghaiEliminated ? '3rem' : (String(player.shanghaiScore).length >= 4 ? '2.25rem' : (String(player.shanghaiScore).length === 3 ? '3rem' : '3.75rem'))))"
                                         x-text="player.shanghaiEliminated ? 'OUT' : player.shanghaiScore"
                                     ></div>
                                 </div>
@@ -1337,8 +1339,7 @@
 
                 /** Returns maximum allowed character length for player names */
                 getPlayerNameMaxLength() {
-                    if (this.isBowTieGameMode()) return 5;
-                    return Number(this.playerCount) > 4 ? 3 : 5;
+                    return 4;
                 },
 
                 /**
@@ -1885,6 +1886,11 @@
                         })));
                     }
                     return rows;
+                },
+
+                /** Adds half a rem to scorecard text while fewer than 13 players are active. */
+                getPlayerScorecardFontSize(baseSize) {
+                    return this.players.length < 13 ? `calc(${baseSize} + 0.5rem)` : baseSize;
                 },
 
                 /** Appends a clicked target number to the BowTie round input */

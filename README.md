@@ -26,7 +26,7 @@ A responsive, browser-based darts scoreboard application supporting **X01 Games*
 3. **Player Names**:
    - Names are preserved when switching game modes. Any newly added player slots use defaults (`P1`, `P2`, `P3`, etc.).
    - Names are automatically converted to uppercase and may contain letters, numbers, and `:`, `-`, `/`, or `.`.
-   - Name length limits: up to 5 characters in BowTie and games with up to 4 players; 3 characters in other games with 5 or more players.
+   - Player names are limited to 4 characters in every game, regardless of player count.
 4. **Starting Mode (X01 Only)**: Choose between **Straight-in** (score counts immediately) and **Double-in** (must hit a double to begin scoring).
 5. **3-Way Cricket Rules**: Choose **Standard** (3 marks to close) or **Double-Out** (6 marks to close and begin scoring). Standard is selected by default.
 6. Select **START MATCH** to begin live scoring.
@@ -184,7 +184,7 @@ Navigate through a sequence of **12 specific target rounds**. Players aim to max
 - **Target Quick-Add**: Clicking buttons 20–15 or Bull in the left targets list appends the target value to the round input, adding ` + ` when there is already an entry.
 - **Score for Round Input**: The **Score for round** label and input text are enlarged (**2 sizes larger**) for easy readability. Enter scores as total points (e.g. `60`), space/comma separated hits (`20 20 18`), or multiplication expressions (`20*3`).
 - **Target Round Validation**: In rounds 20–15, every entered score must be evenly divisible by that round's target value. Invalid entries are rejected instead of silently ignored. In Double and Treble rounds, the entered total must be divisible by 2 or 3, respectively. Invalid target, Double, and Treble entries explain why they do not count and prompt the player to use **CLEAR** or **Delete** before re-entering. Each component of Bull arithmetic entries must be divisible by 25.
-- **BowTie Layout**: The target column uses compact labels (Double, Treble, BowTie, Bull), and the keypad number keys are enlarged.
+- **BowTie Layout**: The target column uses compact labels (Double, Treble, BowTie, Bull), and the keypad number keys are enlarged. With 12 or fewer players, scorecard names and scores are 0.5rem larger; at 13 or more, they use their standard size.
 - **Numeric Keypad**:
   - Standard 0–9 keypad with arithmetic operators (`+`, `×`).
   - Column 4 contains **Delete** (Row 1), **CLEAR** (Row 2), **UNDO** (Row 3), and **ENTER/MISS** (Row 4, in the former SPACE position).
@@ -203,6 +203,7 @@ Shanghai is a fast-paced dart game where players throw three darts per round at 
 
 ### Setup & Objective
 - **Players**: 1–16.
+- **Player Scorecards**: With 12 or fewer players, names and scores are 0.5rem larger; at 13 or more, they use their standard size.
 - **Targets**: Numbers 1 through 10, played in numerical order (Round 1 is 1s, Round 2 is 2s, up to Round 10).
 - **Goal**: Score the most points by the end of the final round, or end the game immediately by hitting a Shanghai.
 
