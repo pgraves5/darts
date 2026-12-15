@@ -234,8 +234,7 @@
             <li>The turn submit button shows <strong>MISS</strong> until a hit is recorded, then changes to <strong>ENTER</strong>; selecting <strong>MISS</strong> submits the turn without a hit.</li>
             <li><strong>ENTER</strong>: Finalizes the 3-dart turn and passes the turn to the next player.</li>
             <li><strong>Four-player layout</strong>: Standard Cricket displays all four player names and scores in one row.</li>
-            <li>The <strong>Score for round</strong> input box (e.g. <code>T20 D19 18</code>) and its label are enlarged (<strong>2 sizes larger</strong>) for easy readability.</li>
-            <li>The alert line reserves spacing (<code>&nbsp;</code>) so the UNDO and ENTER buttons remain large and never squish under the board.</li>
+            <li>The <strong>Score for round</strong> input box (e.g. <code>T20 D19 18</code>) shows recorded hits for each turn.</li>
         </ul>
 
         <h2 id="3-way-cricket">5. 3-Way Cricket (3 Players)</h2>
@@ -291,10 +290,9 @@
         <h3>Controls &amp; Input</h3>
         <ul>
             <li><strong>Active Round Indicator</strong>: The current round is highlighted in red on the left-hand TARGETS list.</li>
-            <li><strong>Target Quick-Add</strong>: Clicking buttons 20&ndash;15 or Bull in the left targets list appends the target value to the round input, adding <code> + </code> when there is already an entry.</li>
+            <li><strong>Target Quick-Add</strong>: Clicking buttons 20&ndash;15 or Bull in the left targets list appends the target value to the round input.</li>
             <li><strong>Score for Round Input</strong>: The <strong>Score for round</strong> label and input text are enlarged (<strong>2 sizes larger</strong>) for easy readability. Enter scores as total points (e.g. <code>60</code>), space/comma separated hits (<code>20 20 18</code>), or multiplication expressions (<code>20*3</code>).</li>
             <li><strong>Target Round Validation</strong>: In rounds 20&ndash;15, every entered score must be evenly divisible by that round&rsquo;s target value. Invalid entries are rejected instead of silently ignored. In Double and Treble rounds, the entered total must be divisible by 2 or 3, respectively. Invalid target, Double, and Treble entries explain why they do not count and prompt the player to use <strong>CLEAR</strong> or <strong>Delete</strong> before re-entering. Each component of Bull arithmetic entries must be divisible by 25.</li>
-            <li><strong>BowTie Layout</strong>: The target column uses compact labels (Double, Treble, BowTie, Bull), and the keypad number keys are enlarged. With 12 or fewer players, scorecard names and scores are 0.5rem larger; at 13 or more, they use their standard size.</li>
             <li><strong>Numeric Keypad</strong>:
                 <ul>
                     <li>Standard 0&ndash;9 keypad with arithmetic operators (<code>+</code>, <code>×</code>).</li>
