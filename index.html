@@ -190,21 +190,6 @@
                             <option :value="3">3 numbers each</option>
                         </select>
                     </div>
-                    <div x-show="Number(playerCount) === 2 && assassinQualificationMode === 'points'">
-                        <label class="text-[16.8px] text-slate-400 mb-1 block">2-player qualification</label>
-                        <select x-model="assassinTwoPlayerQualification" class="bg-slate-800 border border-slate-700 rounded p-2 text-lg text-white font-bold w-full">
-                            <option value="per-target">Qualify each number independently</option>
-                            <option value="team">Qualify all numbers to unlock the team</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="text-[16.8px] text-slate-400 mb-1 block">First player (closest to bull)</label>
-                        <select x-model.number="assassinFirstPlayer" class="bg-slate-800 border border-slate-700 rounded p-2 text-lg text-white font-bold w-full">
-                            <template x-for="(player, index) in players" :key="index">
-                                <option :value="index" x-text="player.name"></option>
-                            </template>
-                        </select>
-                    </div>
                 </div>
             </template>
 
@@ -965,9 +950,7 @@
                 assassinStartingLives: 3,
                 assassinQualificationMode: 'points',
                 assassinQualificationPoints: 3,
-                assassinTwoPlayerTargetCount: 3,
-                assassinTwoPlayerQualification: 'per-target',
-                assassinFirstPlayer: 0,
+                assassinTwoPlayerTargetCount: 2,
                 assassinSelectedMultiplier: 1,
                 assassinTurnHits: [],
                 assassinMessage: '',
@@ -1259,8 +1242,6 @@
                         assassinQualificationMode: this.assassinQualificationMode,
                         assassinQualificationPoints: this.assassinQualificationPoints,
                         assassinTwoPlayerTargetCount: this.assassinTwoPlayerTargetCount,
-                        assassinTwoPlayerQualification: this.assassinTwoPlayerQualification,
-                        assassinFirstPlayer: this.assassinFirstPlayer,
                         assassinSelectedMultiplier: this.assassinSelectedMultiplier,
                         assassinTurnHits: JSON.parse(JSON.stringify(this.assassinTurnHits || [])),
                         assassinMessage: this.assassinMessage,
@@ -1296,9 +1277,7 @@
                     this.assassinStartingLives = snapshot.assassinStartingLives ?? 3;
                     this.assassinQualificationMode = snapshot.assassinQualificationMode || 'points';
                     this.assassinQualificationPoints = snapshot.assassinQualificationPoints ?? 3;
-                    this.assassinTwoPlayerTargetCount = snapshot.assassinTwoPlayerTargetCount ?? 3;
-                    this.assassinTwoPlayerQualification = snapshot.assassinTwoPlayerQualification || 'per-target';
-                    this.assassinFirstPlayer = snapshot.assassinFirstPlayer ?? 0;
+                    this.assassinTwoPlayerTargetCount = snapshot.assassinTwoPlayerTargetCount ?? 2;
                     this.assassinSelectedMultiplier = snapshot.assassinSelectedMultiplier ?? 1;
                     this.assassinTurnHits = JSON.parse(JSON.stringify(snapshot.assassinTurnHits || []));
                     this.assassinMessage = snapshot.assassinMessage || '';
@@ -1333,9 +1312,7 @@
                         assassinStartingLives: this.assassinStartingLives ?? 3,
                         assassinQualificationMode: this.assassinQualificationMode || 'points',
                         assassinQualificationPoints: this.assassinQualificationPoints ?? 3,
-                        assassinTwoPlayerTargetCount: this.assassinTwoPlayerTargetCount ?? 3,
-                        assassinTwoPlayerQualification: this.assassinTwoPlayerQualification || 'per-target',
-                        assassinFirstPlayer: this.assassinFirstPlayer ?? 0,
+                        assassinTwoPlayerTargetCount: this.assassinTwoPlayerTargetCount ?? 2,
                         assassinSelectedMultiplier: this.assassinSelectedMultiplier ?? 1,
                         assassinTurnHits: JSON.parse(JSON.stringify(this.assassinTurnHits || [])),
                         assassinMessage: this.assassinMessage || '',
@@ -1514,7 +1491,7 @@
                 /** Returns the number of assigned targets each Assassin player receives */
                 getAssassinTargetCount() {
                     return this.isAssassinGameMode() && Number(this.playerCount) === 2
-                        ? Number(this.assassinTwoPlayerTargetCount) || 3
+                        ? Number(this.assassinTwoPlayerTargetCount) || 2
                         : 1;
                 },
 
@@ -1649,14 +1626,19 @@
                 handlePlayerCountChange(value, selectedTargetCount) {
                     const nextPlayerCount = Number(value);
                     if (!this.getPlayerCountOptions().includes(nextPlayerCount)) return;
-                    const targetCount = Number(selectedTargetCount);
-                    if (this.isAssassinGameMode() && (targetCount === 2 || targetCount === 3)) {
-                        this.assassinTwoPlayerTargetCount = targetCount;
-                    }
-                    if (this.isAssassinGameMode() && nextPlayerCount === 2 && this.players.length > 2) {
+                    const enteringTwoPlayerAssassin = this.isAssassinGameMode() &&
+                        nextPlayerCount === 2 &&
+                        this.players.length > 2;
+                    if (enteringTwoPlayerAssassin) {
+                        this.assassinTwoPlayerTargetCount = 2;
                         this.players.forEach((player) => {
                             player.assassinTargets = [];
                         });
+                    } else if (this.isAssassinGameMode()) {
+                        const targetCount = Number(selectedTargetCount);
+                        if (targetCount === 2 || targetCount === 3) {
+                            this.assassinTwoPlayerTargetCount = targetCount;
+                        }
                     }
                     this.playerCount = nextPlayerCount;
                     this.setupPlayerNames(false);
@@ -1732,7 +1714,6 @@
                                 : []
                         };
                     });
-                    this.assassinFirstPlayer = Math.min(count - 1, Math.max(0, Number(this.assassinFirstPlayer) || 0));
                 },
 
                 /**
@@ -1769,9 +1750,7 @@
                             : [],
                         assassinEliminated: false
                     }));
-                    this.activePlayer = this.isAssassinGameMode()
-                        ? Math.min(this.players.length - 1, Math.max(0, Number(this.assassinFirstPlayer) || 0))
-                        : 0;
+                    this.activePlayer = 0;
                     this.showRecap = false;
                     this.scoreCorrectionReturnPlayer = null;
                     this.scoreCorrectionValue = '';
@@ -1850,11 +1829,7 @@
                     const territories = this.players[playerIndex]?.assassinTerritories || [];
                     const qualified = territories.filter((territory) => territory.qualified);
                     if (territories.length === 0) return false;
-                    if (
-                        Number(this.playerCount) === 2 &&
-                        this.assassinQualificationMode === 'points' &&
-                        this.assassinTwoPlayerQualification === 'team'
-                    ) {
+                    if (Number(this.playerCount) === 2) {
                         return qualified.length === territories.length;
                     }
                     return qualified.length > 0;
@@ -1866,16 +1841,10 @@
                     const territories = this.players[playerIndex]?.assassinTerritories || [];
                     const qualifiedCount = territories.filter((territory) => territory.qualified).length;
                     if (this.isAssassinPlayerQualified(playerIndex)) {
-                        return Number(this.playerCount) === 2 &&
-                            this.assassinQualificationMode === 'points' &&
-                            this.assassinTwoPlayerQualification === 'per-target'
-                            ? `ASSASSIN · ${qualifiedCount}/${territories.length} QUALIFIED`
-                            : 'ASSASSIN';
+                        return 'ASSASSIN';
                     }
-                    if (this.assassinQualificationMode === 'doubles') return 'PREPARING';
-                    return Number(this.playerCount) === 2 && this.assassinTwoPlayerQualification === 'team'
-                        ? `QUALIFY · ${qualifiedCount}/${territories.length}`
-                        : 'PREPARING';
+                    if (Number(this.playerCount) === 2) return `QUALIFY · ${qualifiedCount}/${territories.length}`;
+                    return 'PREPARING';
                 },
 
                 getAssassinQualificationProgress(territory) {
@@ -1924,25 +1893,15 @@
                         return;
                     }
 
-                    const twoPlayerPerTarget = Number(this.playerCount) === 2 &&
-                        this.assassinQualificationMode === 'points' &&
-                        this.assassinTwoPlayerQualification === 'per-target';
                     const activePlayerQualified = this.isAssassinPlayerQualified(this.activePlayer);
 
-                    if (ownerIndex === this.activePlayer && twoPlayerPerTarget && !territory.qualified) {
-                        territory.qualificationPoints = Math.min(
-                            Number(this.assassinQualificationPoints) || 3,
-                            territory.qualificationPoints + multiplier
-                        );
-                        territory.qualified = territory.qualificationPoints >= (Number(this.assassinQualificationPoints) || 3);
-                        this.assassinMessage = territory.qualified
-                            ? `Number ${targetNumber} qualified as an Assassin.`
-                            : `Qualification progress: ${territory.qualificationPoints}/${this.assassinQualificationPoints}.`;
-                    } else if (ownerIndex === this.activePlayer && !activePlayerQualified) {
+                    if (ownerIndex === this.activePlayer && !activePlayerQualified) {
                         if (this.assassinQualificationMode === 'doubles') {
                             territory.qualified = true;
                             territory.qualificationPoints = 2;
-                            this.assassinMessage = `${this.players[this.activePlayer].name} is now an Assassin.`;
+                            this.assassinMessage = this.isAssassinPlayerQualified(this.activePlayer)
+                                ? `${this.players[this.activePlayer].name} is now an Assassin.`
+                                : `Number ${targetNumber} qualified. Qualify all of your numbers before attacking.`;
                         } else if (!territory.qualified) {
                             territory.qualificationPoints = Math.min(
                                 Number(this.assassinQualificationPoints) || 3,
@@ -1950,7 +1909,9 @@
                             );
                             territory.qualified = territory.qualificationPoints >= (Number(this.assassinQualificationPoints) || 3);
                             this.assassinMessage = territory.qualified
-                                ? `${this.players[this.activePlayer].name} is now an Assassin.`
+                                ? (this.isAssassinPlayerQualified(this.activePlayer)
+                                    ? `${this.players[this.activePlayer].name} is now an Assassin.`
+                                    : `Number ${targetNumber} qualified. Qualify all of your numbers before attacking.`)
                                 : `Qualification progress: ${territory.qualificationPoints}/${this.assassinQualificationPoints}.`;
                         } else {
                             this.assassinMessage = 'Qualify all of your numbers before attacking.';
