@@ -69,10 +69,10 @@
     <div class="wrap">
         <header>
             <h1>Darts Games Scoreboard</h1>
-            <div class="subtitle">Rules &amp; Game Guide &mdash; X01 &bull; Standard &amp; 3-Way Cricket &bull; BowTie &bull; Shanghai &bull; Assassin</div>
+            <div class="subtitle">Rules &amp; Game Guide &mdash; X01 &bull; Assassin &bull; BowTie &bull; Cricket - Standard &bull; Cricket 3-way &bull; Shanghai</div>
         </header>
 
-        <p>A responsive, browser-based darts scoreboard application supporting <strong>X01 Games</strong> (601, 501, 401, 301, 201, 101), <strong>Standard Cricket</strong>, <strong>3-Way Cricket</strong>, <strong>BowTie</strong>, <strong>Shanghai</strong>, and <strong>Assassin</strong>. Open <code>index.html</code> directly in any modern desktop, tablet, or mobile browser to play.</p>
+        <p>A responsive, browser-based darts scoreboard application supporting <strong>X01 Games</strong> (601, 501, 401, 301, 201, 101), <strong>Assassin</strong>, <strong>BowTie</strong>, <strong>Cricket - Standard</strong>, <strong>Cricket 3-way</strong>, and <strong>Shanghai</strong>. Open <code>index.html</code> directly in any modern desktop, tablet, or mobile browser to play.</p>
 
         <div class="toc">
             <h2>Table of Contents</h2>
@@ -80,11 +80,11 @@
                 <li><a href="#match-setup--navigation">Match Setup &amp; Navigation</a></li>
                 <li><a href="#universal-rules">Universal Rules &amp; Controls Across All Games</a></li>
                 <li><a href="#x01-games">X01 Games (601, 501, 401, 301, 201, 101)</a></li>
-                <li><a href="#standard-cricket">Standard Cricket (1&ndash;4 Players)</a></li>
-                <li><a href="#3-way-cricket">3-Way Cricket (3 Players)</a></li>
-                <li><a href="#bowtie">BowTie (1&ndash;12 Players)</a></li>
-                <li><a href="#shanghai">Shanghai (1&ndash;12 Players)</a></li>
                 <li><a href="#assassin">Assassin (2&ndash;12 Players)</a></li>
+                <li><a href="#bowtie">BowTie (1&ndash;12 Players)</a></li>
+                <li><a href="#standard-cricket">Cricket - Standard (1&ndash;4 Players)</a></li>
+                <li><a href="#3-way-cricket">Cricket 3-way (3 Players)</a></li>
+                <li><a href="#shanghai">Shanghai (1&ndash;12 Players)</a></li>
                 <li><a href="#keyboard-shortcuts">Keyboard &amp; Input Shortcuts</a></li>
             </ol>
         </div>
@@ -93,10 +93,10 @@
 
         <h3>Starting a Match</h3>
         <ol>
-            <li><strong>Game Mode</strong>: Choose from <strong>601, 501, 401, 301, 201, 101, Standard Cricket, 3-Way Cricket, BowTie, Shanghai,</strong> or <strong>Assassin</strong>.</li>
+            <li><strong>Game Mode</strong>: Choose from <strong>601, 501, 401, 301, 201, 101, Assassin, BowTie, Cricket - Standard, Cricket 3-way,</strong> or <strong>Shanghai</strong>.</li>
             <li><strong>Player Count</strong>:
                 <ul>
-                    <li>X01 and Standard Cricket support 1&ndash;4 players; 3-Way Cricket always uses 3 players; BowTie and Shanghai support 1&ndash;12 players; Assassin supports 2&ndash;12 players.</li>
+                    <li>X01 supports 1&ndash;4 players; Assassin supports 2&ndash;12; BowTie supports 1&ndash;12; Cricket - Standard supports 1&ndash;4; Cricket 3-way uses 3; and Shanghai supports 1&ndash;12.</li>
                     <li>When switching game modes, the current player count is preserved if supported by the destination mode. Otherwise, it is reduced to that mode&rsquo;s maximum.</li>
                 </ul>
             </li>
@@ -108,13 +108,13 @@
                 </ul>
             </li>
             <li><strong>Starting Mode (X01 Only)</strong>: Choose between <strong>Straight-in</strong> (score counts immediately) and <strong>Double-in</strong> (must hit a double to begin scoring).</li>
-            <li><strong>3-Way Cricket Rules</strong>: Choose <strong>Standard</strong> (3 marks to close) or <strong>Double-Out</strong> (6 marks to close and begin scoring). Standard is selected by default.</li>
+            <li><strong>Cricket 3-way Rules</strong>: Choose <strong>Regular</strong> (3 marks to close) or <strong>Double-Out</strong> (6 marks to close and begin scoring). Regular is selected by default.</li>
             <li>Select <strong>START MATCH</strong> to begin live scoring.</li>
         </ol>
 
         <h3>In-Match Navigation</h3>
         <ul>
-            <li><strong>Header Title</strong>: Dynamically displays the active game mode and rule set (e.g. <code>501 - Double-in</code>, <code>3-Way Cricket - Standard</code>, or <code>3-Way Cricket - Double-Out</code>).</li>
+            <li><strong>Header Title</strong>: Dynamically displays the active game mode and applicable rule set (e.g. <code>501 - Double-in</code>, <code>Cricket 3-way</code>, or <code>Cricket 3-way - Double-Out</code>).</li>
             <li><strong>HELP Button</strong>: Located in the top header bar next to New Match. Selecting <strong>HELP</strong> opens this guide (<code>README.html</code>) in a new tab for instant access to game rules and match mechanics.</li>
             <li><strong>New Match</strong>: Located at the top right of the header bar. Selecting <strong>New Match</strong> returns to the setup screen at any time to configure and launch a fresh match.</li>
             <li><strong>Reload</strong>: Refreshes the current page.</li>
@@ -142,7 +142,7 @@
         <ul>
             <li>The current player's name is displayed in <strong>YELLOW</strong> on their score card/score box so it is immediately obvious whose turn it is.</li>
             <li>When <strong>ENTER</strong> is hit to submit the turn, the previous player's name returns to white and the next player's name turns yellow automatically.</li>
-            <li>Applies to all game modes: X01, Standard Cricket, 3-Way Cricket, BowTie, Shanghai, and Assassin.</li>
+            <li>Applies to all game modes: X01, Assassin, BowTie, Cricket - Standard, Cricket 3-way, and Shanghai.</li>
             <li>In BowTie and Shanghai, selecting a player&rsquo;s scorecard starts score correction: the selected total turns red, <strong>ENTER</strong> replaces it with the entered total, and <strong>MISS</strong> sets it to zero. The game returns to the player who was active before correction.</li>
         </ul>
 
@@ -187,7 +187,78 @@
             <li><strong>ENTER</strong>: Submits the turn, applies bust checks and the max score guard (&gt; 180), and advances to the next player.</li>
         </ul>
 
-        <h2 id="standard-cricket">4. Standard Cricket (1&ndash;4 Players)</h2>
+        <h2 id="assassin">4. Assassin (2&ndash;12 Players)</h2>
+
+        <h3>Setup</h3>
+        <ul>
+            <li>Assassin supports 2&ndash;12 players. For 3 or more players, each player claims one unique number from 1&ndash;20. For 2 players, each claims 2 or 3 unique numbers; 2 each is the default.</li>
+            <li>Use the target selectors beside each player&rsquo;s name to enter claimed numbers. Duplicate numbers cannot be assigned. In a physical game, players claim these numbers with a non-dominant-hand throw and rethrow misses or already-claimed numbers.</li>
+            <li>Each claimed number starts with 3 lives; choose 5 for a longer game. In a 2-player game, lives are tracked independently for each claimed number.</li>
+            <li>Choose <strong>Standard points</strong> (3 points by default, or 5) or <strong>Doubles-only</strong> qualification. In a 2-player game, all of a player&rsquo;s numbers must qualify before that team can attack.</li>
+            <li>Enter player names in turn order, with <strong>Player 1</strong> (the player closest to the bull) first.</li>
+        </ul>
+
+        <h3>Qualifying as an Assassin</h3>
+        <ul>
+            <li><strong>Standard points</strong>: Hit your own number to gain qualification points: Single = 1, Double = 2, Treble = 3. Reach the selected 3- or 5-point threshold to qualify.</li>
+            <li><strong>Doubles-only</strong>: A double on your own number qualifies that number. In a 2-player game, every one of your numbers must qualify before your team can attack. Only doubles have an effect in this variant, and each successful double attack removes one life.</li>
+            <li>In a 2-player standard-points game, every number must reach the selected point threshold before the team can attack. Until all numbers qualify, hits on an already-qualified own number do not cause self-damage; after the team unlocks, own-number hits cause self-damage.</li>
+        </ul>
+
+        <h3>Attacks, Lives &amp; Winning</h3>
+        <ul>
+            <li>Select Single, Double, or Treble, then select the number hit. Each turn allows up to 3 darts. The single turn button shows <strong>MISS</strong> before any hits are recorded and <strong>ENTER</strong> after a hit; selecting it submits the turn. Leave any unused darts unentered. <strong>UNDO</strong> reverses a dart or turn submission.</li>
+            <li>After qualifying, hitting an opponent&rsquo;s live number removes 1 life for a Single, 2 for a Double, or 3 for a Treble. Hitting your own number after becoming an Assassin removes lives from that number in the same way. In Doubles-only mode, each double removes 1 life.</li>
+            <li>A number is eliminated when its lives reach zero. In a 2-player game, the first player to eliminate all of the opponent&rsquo;s numbers wins. In games with 3 or more players, play continues until one player has any lives remaining; that player wins.</li>
+            <li>Hitting an unclaimed number or an eliminated number has no effect. Any unused darts can be left unentered before submitting the turn.</li>
+        </ul>
+
+        <h2 id="bowtie">5. BowTie (1&ndash;12 Players)</h2>
+
+        <h3>Objective</h3>
+        <p>Navigate through a sequence of <strong>12 specific target rounds</strong>. Players aim to maximize their score while avoiding the <strong>Halving Penalty</strong>.</p>
+
+        <h3>The 12-Round Sequence</h3>
+        <ol>
+            <li><strong>Free</strong>: Any dart that hits the board scores face value. If no dart hits a scoring segment, the player&rsquo;s score is halved.</li>
+            <li><strong>20</strong>: Only hits on segment 20 (single, double, or treble) score points.</li>
+            <li><strong>19</strong>: Only hits on segment 19 score points.</li>
+            <li><strong>Double</strong>: The entered round total must be positive and <strong>divisible by 2</strong>.</li>
+            <li><strong>18</strong>: Only hits on segment 18 score points.</li>
+            <li><strong>17</strong>: Only hits on segment 17 score points.</li>
+            <li><strong>Treble</strong>: The entered round total must be positive and <strong>divisible by 3</strong>.</li>
+            <li><strong>16</strong>: Only hits on segment 16 score points.</li>
+            <li><strong>15</strong>: Only hits on segment 15 score points.</li>
+            <li><strong>3 Color</strong>: Any positive entered round total qualifies.</li>
+            <li><strong>BowTie</strong>: An entered round score must be greater than 38 (at least 39). Leaving the entry blank and selecting <strong>MISS</strong> is still allowed.</li>
+            <li><strong>Bull</strong>: Single Bull scores 25 points; Double Bull scores 50 points.</li>
+        </ol>
+        <h3>The Halving Penalty</h3>
+        <ul>
+            <li>If a player fails to make a qualifying hit during a round (or scores 0 points), their accumulated score is <strong>cut in half</strong>.</li>
+            <li><strong>Odd Number Adjustment</strong>: If a player&rsquo;s score is an odd number when halved, it is rounded up before halving so the score remains an integer (for example, a score of <code>41</code> becomes <code>21</code>).</li>
+        </ul>
+
+        <h3>Controls &amp; Input</h3>
+        <ul>
+            <li><strong>Active Round Indicator</strong>: The current round is highlighted in red on the left-hand TARGETS list.</li>
+            <li><strong>Target Quick-Add</strong>: Clicking buttons 20&ndash;15 or Bull in the left targets list appends the target value to the round input.</li>
+            <li><strong>Score for Round Input</strong>: The <strong>Score for round</strong> label and input text are enlarged (<strong>2 sizes larger</strong>) for easy readability. Enter scores as total points (e.g. <code>60</code>), space/comma separated hits (<code>20 20 18</code>), or multiplication expressions (<code>20*3</code>).</li>
+            <li><strong>Target Round Validation</strong>: In rounds 20&ndash;15, every entered score must be evenly divisible by that round&rsquo;s target value. Invalid entries are rejected instead of silently ignored. In Double and Treble rounds, the entered total must be divisible by 2 or 3, respectively. Invalid target, Double, and Treble entries explain why they do not count and prompt the player to use <strong>CLEAR</strong> or <strong>Delete</strong> before re-entering. Each component of Bull arithmetic entries must be divisible by 25.</li>
+            <li><strong>Numeric Keypad</strong>:
+                <ul>
+                    <li>Standard 0&ndash;9 keypad with arithmetic operators (<code>+</code>, <code>×</code>).</li>
+                    <li>Column 4 contains <strong>Delete</strong> (Row 1), <strong>CLEAR</strong> (Row 2), <strong>UNDO</strong> (Row 3), and <strong>ENTER/MISS</strong> (Row 4, in the former SPACE position).</li>
+                    <li>The submit button shows <strong>MISS</strong> until a score is recorded, then changes to <strong>ENTER</strong>. No SPACE button is used.</li>
+                </ul>
+            </li>
+            <li><strong>Score Limits</strong>: A round is capped at 9 times the target for rounds 20&ndash;15 (for example, 180 in round 20); Bull is capped at 150 and other rounds at 180. BowTie scores below 39 are rejected when entered. Higher-than-maximum totals are rejected with a max-score message.</li>
+            <li><strong>Winning</strong>: After all players have completed Round 12 (Bull), the player with the highest overall BowTie score is declared the winner.</li>
+            <li><strong>Score Correction</strong>: Select a player&rsquo;s scorecard to replace their total. The selected score turns red and a prompt names the player; enter the replacement and choose <strong>ENTER</strong>, or choose <strong>MISS</strong> to set it to zero. The active player returns to the one who was taking a turn before correction.</li>
+            <li><strong>Recap</strong>: The indigo <strong>Recap</strong> button beside the player/round heading opens a per-target breakdown of each player&rsquo;s points and running total. The first target shows only its bold total; later targets show points in regular text with the bold, indented total below. A total is highlighted red for a zero-point target only when the previous total was above zero.</li>
+        </ul>
+
+        <h2 id="standard-cricket">6. Cricket - Standard (1&ndash;4 Players)</h2>
 
         <h3>Objective</h3>
         <p>Close all designated targets and accumulate a point total equal to or higher than every opponent. The first player to close all targets with equal or greater points than every opponent wins the match.</p>
@@ -234,23 +305,23 @@
             <li><strong>UNDO</strong>: Reverts the last recorded hit and its associated points.</li>
             <li>The turn submit button shows <strong>MISS</strong> until a hit is recorded, then changes to <strong>ENTER</strong>; selecting <strong>MISS</strong> submits the turn without a hit.</li>
             <li><strong>ENTER</strong>: Finalizes the 3-dart turn and passes the turn to the next player.</li>
-            <li><strong>Four-player layout</strong>: Standard Cricket displays all four player names and scores in one row.</li>
+            <li><strong>Four-player layout</strong>: Cricket - Standard displays all four player names and scores in one row.</li>
             <li>The <strong>Score for round</strong> input box (e.g. <code>T20 D19 18</code>) shows recorded hits for each turn.</li>
         </ul>
 
-        <h2 id="3-way-cricket">5. 3-Way Cricket (3 Players)</h2>
+        <h2 id="3-way-cricket">7. Cricket 3-way (3 Players)</h2>
 
         <h3>Objective</h3>
-        <p>A 3-player version of Cricket using the same targets (20, 19, 18, 17, 16, 15, and Bull). Choose <strong>Standard</strong> or <strong>Double-Out</strong> at match setup; the selection is also shown in the scoreboard title.</p>
+        <p>A 3-player version of Cricket using the same targets (20, 19, 18, 17, 16, 15, and Bull). Choose <strong>Regular</strong> or <strong>Double-Out</strong> at match setup. The scoreboard title shows the Double-Out rule when selected; Regular has no title suffix.</p>
 
         <h3>Rules &amp; Mechanics</h3>
         <ul>
-            <li><strong>Standard</strong>: A player closes a target at 3 marks and can score on it after that, subject to the exclusive-closer rule below.</li>
+            <li><strong>Regular</strong>: A player closes a target at 3 marks and can score on it after that, subject to the exclusive-closer rule below.</li>
             <li><strong>Double-Out</strong>: A player must earn 6 marks on a target before it closes and scoring can begin. The mark display shows at most two closed-circle symbols; extra scoring marks add points without adding more circles.</li>
             <li><strong>Scoring Points (Exclusive Closer Rule)</strong>:
                 <ul>
                     <li>For number targets, only the player who closes first may score beyond the closing threshold, and only while <strong>both opponents</strong> have not closed that target.</li>
-                    <li>Bulls remain scoreable in 3-Way Cricket regardless of other players&rsquo; marks.</li>
+                    <li>Bulls remain scoreable in Cricket 3-way regardless of other players&rsquo; marks.</li>
                     <li>Points once earned remain in the player&rsquo;s total even after another player closes the target.</li>
                 </ul>
             </li>
@@ -262,52 +333,7 @@
             <li><strong>Winning</strong>: A player wins after closing all targets and reaching at least the score of every opponent. The player with the highest total points wins.</li>
         </ul>
 
-        <h2 id="bowtie">6. BowTie (1&ndash;12 Players)</h2>
-
-        <h3>Objective</h3>
-        <p>Navigate through a sequence of <strong>12 specific target rounds</strong>. Players aim to maximize their score while avoiding the <strong>Halving Penalty</strong>.</p>
-
-        <h3>The 12-Round Sequence</h3>
-        <ol>
-            <li><strong>Free</strong>: Any dart that hits the board scores face value. If no dart hits a scoring segment, the player&rsquo;s score is halved.</li>
-            <li><strong>20</strong>: Only hits on segment 20 (single, double, or treble) score points.</li>
-            <li><strong>19</strong>: Only hits on segment 19 score points.</li>
-            <li><strong>Double</strong>: The entered round total must be positive and <strong>divisible by 2</strong>.</li>
-            <li><strong>18</strong>: Only hits on segment 18 score points.</li>
-            <li><strong>17</strong>: Only hits on segment 17 score points.</li>
-            <li><strong>Treble</strong>: The entered round total must be positive and <strong>divisible by 3</strong>.</li>
-            <li><strong>16</strong>: Only hits on segment 16 score points.</li>
-            <li><strong>15</strong>: Only hits on segment 15 score points.</li>
-            <li><strong>3 Color</strong>: Any positive entered round total qualifies.</li>
-            <li><strong>BowTie</strong>: An entered round score must be greater than 38 (at least 39). Leaving the entry blank and selecting <strong>MISS</strong> is still allowed.</li>
-            <li><strong>Bull</strong>: Single Bull scores 25 points; Double Bull scores 50 points.</li>
-        </ol>
-        <h3>The Halving Penalty</h3>
-        <ul>
-            <li>If a player fails to make a qualifying hit during a round (or scores 0 points), their accumulated score is <strong>cut in half</strong>.</li>
-            <li><strong>Odd Number Adjustment</strong>: If a player&rsquo;s score is an odd number when halved, it is rounded up before halving so the score remains an integer (for example, a score of <code>41</code> becomes <code>21</code>).</li>
-        </ul>
-
-        <h3>Controls &amp; Input</h3>
-        <ul>
-            <li><strong>Active Round Indicator</strong>: The current round is highlighted in red on the left-hand TARGETS list.</li>
-            <li><strong>Target Quick-Add</strong>: Clicking buttons 20&ndash;15 or Bull in the left targets list appends the target value to the round input.</li>
-            <li><strong>Score for Round Input</strong>: The <strong>Score for round</strong> label and input text are enlarged (<strong>2 sizes larger</strong>) for easy readability. Enter scores as total points (e.g. <code>60</code>), space/comma separated hits (<code>20 20 18</code>), or multiplication expressions (<code>20*3</code>).</li>
-            <li><strong>Target Round Validation</strong>: In rounds 20&ndash;15, every entered score must be evenly divisible by that round&rsquo;s target value. Invalid entries are rejected instead of silently ignored. In Double and Treble rounds, the entered total must be divisible by 2 or 3, respectively. Invalid target, Double, and Treble entries explain why they do not count and prompt the player to use <strong>CLEAR</strong> or <strong>Delete</strong> before re-entering. Each component of Bull arithmetic entries must be divisible by 25.</li>
-            <li><strong>Numeric Keypad</strong>:
-                <ul>
-                    <li>Standard 0&ndash;9 keypad with arithmetic operators (<code>+</code>, <code>×</code>).</li>
-                    <li>Column 4 contains <strong>Delete</strong> (Row 1), <strong>CLEAR</strong> (Row 2), <strong>UNDO</strong> (Row 3), and <strong>ENTER/MISS</strong> (Row 4, in the former SPACE position).</li>
-                    <li>The submit button shows <strong>MISS</strong> until a score is recorded, then changes to <strong>ENTER</strong>. No SPACE button is used.</li>
-                </ul>
-            </li>
-            <li><strong>Score Limits</strong>: A round is capped at 9 times the target for rounds 20&ndash;15 (for example, 180 in round 20); Bull is capped at 150 and other rounds at 180. BowTie scores below 39 are rejected when entered. Higher-than-maximum totals are rejected with a max-score message.</li>
-            <li><strong>Winning</strong>: After all players have completed Round 12 (Bull), the player with the highest overall BowTie score is declared the winner.</li>
-            <li><strong>Score Correction</strong>: Select a player&rsquo;s scorecard to replace their total. The selected score turns red and a prompt names the player; enter the replacement and choose <strong>ENTER</strong>, or choose <strong>MISS</strong> to set it to zero. The active player returns to the one who was taking a turn before correction.</li>
-            <li><strong>Recap</strong>: The indigo <strong>Recap</strong> button beside the player/round heading opens a per-target breakdown of each player&rsquo;s points and running total. The first target shows only its bold total; later targets show points in regular text with the bold, indented total below. A total is highlighted red for a zero-point target only when the previous total was above zero.</li>
-        </ul>
-
-        <h2 id="shanghai">7. Shanghai (1&ndash;12 Players)</h2>
+        <h2 id="shanghai">8. Shanghai (1&ndash;12 Players)</h2>
 
         <h3>Objective</h3>
         <p>Shanghai is a fast-paced dart game where players throw three darts per round at a single target number, moving sequentially from 1 through 10. You can win either by having the highest total score at the end of the final round, or by ending the game immediately with an instant-win &ldquo;Shanghai&rdquo; on any single turn.</p>
@@ -350,32 +376,6 @@
             <li>A Shanghai instant win ends the game immediately, no matter the scores.</li>
             <li><strong>Score Correction</strong>: Select a player&rsquo;s scorecard to replace their total. The selected score turns red and a prompt names the player; enter the replacement and choose <strong>ENTER</strong>, or choose <strong>MISS</strong> to set it to zero. The active player returns to the one who was taking a turn before correction.</li>
             <li><strong>Recap</strong>: The indigo <strong>Recap</strong> button beside the player/round heading opens a per-target breakdown of each player&rsquo;s points and running total. The first target shows only its bold total; later targets show points in regular text with the bold, indented total below. A total is highlighted red for a zero-point target only when the previous total was above zero.</li>
-        </ul>
-
-        <h2 id="assassin">8. Assassin (2&ndash;12 Players)</h2>
-
-        <h3>Setup</h3>
-        <ul>
-            <li>Assassin supports 2&ndash;12 players. For 3 or more players, each player claims one unique number from 1&ndash;20. For 2 players, each claims 2 or 3 unique numbers; 2 each is the default.</li>
-            <li>Use the target selectors beside each player&rsquo;s name to enter claimed numbers. Duplicate numbers cannot be assigned. In a physical game, players claim these numbers with a non-dominant-hand throw and rethrow misses or already-claimed numbers.</li>
-            <li>Each claimed number starts with 3 lives; choose 5 for a longer game. In a 2-player game, lives are tracked independently for each claimed number.</li>
-            <li>Choose <strong>Standard points</strong> (3 points by default, or 5) or <strong>Doubles-only</strong> qualification. In a 2-player game, all of a player&rsquo;s numbers must qualify before that team can attack.</li>
-            <li>Enter player names in turn order, with <strong>Player 1</strong> (the player closest to the bull) first.</li>
-        </ul>
-
-        <h3>Qualifying as an Assassin</h3>
-        <ul>
-            <li><strong>Standard points</strong>: Hit your own number to gain qualification points: Single = 1, Double = 2, Treble = 3. Reach the selected 3- or 5-point threshold to qualify.</li>
-            <li><strong>Doubles-only</strong>: A double on your own number qualifies that number. In a 2-player game, every one of your numbers must qualify before your team can attack. Only doubles have an effect in this variant, and each successful double attack removes one life.</li>
-            <li>In a 2-player standard-points game, every number must reach the selected point threshold before the team can attack. Until all numbers qualify, hits on an already-qualified own number do not cause self-damage; after the team unlocks, own-number hits cause self-damage.</li>
-        </ul>
-
-        <h3>Attacks, Lives &amp; Winning</h3>
-        <ul>
-            <li>Select Single, Double, or Treble, then select the number hit. Each turn allows up to 3 darts. The single turn button shows <strong>MISS</strong> before any hits are recorded and <strong>ENTER</strong> after a hit; selecting it submits the turn. Leave any unused darts unentered. <strong>UNDO</strong> reverses a dart or turn submission.</li>
-            <li>After qualifying, hitting an opponent&rsquo;s live number removes 1 life for a Single, 2 for a Double, or 3 for a Treble. Hitting your own number after becoming an Assassin removes lives from that number in the same way. In Doubles-only mode, each double removes 1 life.</li>
-            <li>A number is eliminated when its lives reach zero. In a 2-player game, the first player to eliminate all of the opponent&rsquo;s numbers wins. In games with 3 or more players, play continues until one player has any lives remaining; that player wins.</li>
-            <li>Hitting an unclaimed number or an eliminated number has no effect. Any unused darts can be left unentered before submitting the turn.</li>
         </ul>
 
         <h2 id="keyboard-shortcuts">9. Keyboard &amp; Input Shortcuts</h2>
