@@ -82,9 +82,9 @@
                 <li><a href="#x01-games">X01 Games (601, 501, 401, 301, 201, 101)</a></li>
                 <li><a href="#standard-cricket">Standard Cricket (1&ndash;4 Players)</a></li>
                 <li><a href="#3-way-cricket">3-Way Cricket (3 Players)</a></li>
-                <li><a href="#bowtie">BowTie (1&ndash;16 Players)</a></li>
-                <li><a href="#shanghai">Shanghai (1&ndash;16 Players)</a></li>
-                <li><a href="#assassin">Assassin (2&ndash;16 Players)</a></li>
+                <li><a href="#bowtie">BowTie (1&ndash;12 Players)</a></li>
+                <li><a href="#shanghai">Shanghai (1&ndash;12 Players)</a></li>
+                <li><a href="#assassin">Assassin (2&ndash;12 Players)</a></li>
                 <li><a href="#keyboard-shortcuts">Keyboard &amp; Input Shortcuts</a></li>
             </ol>
         </div>
@@ -96,7 +96,7 @@
             <li><strong>Game Mode</strong>: Choose from <strong>601, 501, 401, 301, 201, 101, Standard Cricket, 3-Way Cricket, BowTie, Shanghai,</strong> or <strong>Assassin</strong>.</li>
             <li><strong>Player Count</strong>:
                 <ul>
-                    <li>X01 and Standard Cricket support 1&ndash;4 players; 3-Way Cricket always uses 3 players; BowTie and Shanghai support 1&ndash;16 players; Assassin supports 2&ndash;16 players.</li>
+                    <li>X01 and Standard Cricket support 1&ndash;4 players; 3-Way Cricket always uses 3 players; BowTie and Shanghai support 1&ndash;12 players; Assassin supports 2&ndash;12 players.</li>
                     <li>When switching game modes, the current player count is preserved if supported by the destination mode. Otherwise, it is reduced to that mode&rsquo;s maximum.</li>
                 </ul>
             </li>
@@ -262,7 +262,7 @@
             <li><strong>Winning</strong>: A player wins after closing all targets and reaching at least the score of every opponent. The player with the highest total points wins.</li>
         </ul>
 
-        <h2 id="bowtie">6. BowTie (1&ndash;16 Players)</h2>
+        <h2 id="bowtie">6. BowTie (1&ndash;12 Players)</h2>
 
         <h3>Objective</h3>
         <p>Navigate through a sequence of <strong>12 specific target rounds</strong>. Players aim to maximize their score while avoiding the <strong>Halving Penalty</strong>.</p>
@@ -307,15 +307,15 @@
             <li><strong>Recap</strong>: The indigo <strong>Recap</strong> button beside the player/round heading opens a per-target breakdown of each player&rsquo;s points and running total. The first target shows only its bold total; later targets show points in regular text with the bold, indented total below. A total is highlighted red for a zero-point target only when the previous total was above zero.</li>
         </ul>
 
-        <h2 id="shanghai">7. Shanghai (1&ndash;16 Players)</h2>
+        <h2 id="shanghai">7. Shanghai (1&ndash;12 Players)</h2>
 
         <h3>Objective</h3>
         <p>Shanghai is a fast-paced dart game where players throw three darts per round at a single target number, moving sequentially from 1 through 10. You can win either by having the highest total score at the end of the final round, or by ending the game immediately with an instant-win &ldquo;Shanghai&rdquo; on any single turn.</p>
 
         <h3>Setup &amp; Objective</h3>
         <ul>
-            <li><strong>Players</strong>: 1&ndash;16.</li>
-            <li><strong>Player Scorecards</strong>: With 12 or fewer players, names and scores are 0.5rem larger; at 13 or more, they use their standard size.</li>
+            <li><strong>Players</strong>: 1&ndash;12.</li>
+            <li><strong>Player Scorecards</strong>: Names and scores use the larger layout for up to 12 players.</li>
             <li><strong>Targets</strong>: Numbers 1 through 10, played in numerical order (Round 1 is 1s, Round 2 is 2s, up to Round 10).</li>
             <li><strong>Goal</strong>: Score the most points by the end of the final round, or end the game immediately by hitting a Shanghai.</li>
         </ul>
@@ -352,11 +352,11 @@
             <li><strong>Recap</strong>: The indigo <strong>Recap</strong> button beside the player/round heading opens a per-target breakdown of each player&rsquo;s points and running total. The first target shows only its bold total; later targets show points in regular text with the bold, indented total below. A total is highlighted red for a zero-point target only when the previous total was above zero.</li>
         </ul>
 
-        <h2 id="assassin">8. Assassin (2&ndash;16 Players)</h2>
+        <h2 id="assassin">8. Assassin (2&ndash;12 Players)</h2>
 
         <h3>Setup</h3>
         <ul>
-            <li>Assassin supports 2&ndash;16 players. For 3 or more players, each player claims one unique number from 1&ndash;20. For 2 players, each claims 2 or 3 unique numbers; 2 each is the default.</li>
+            <li>Assassin supports 2&ndash;12 players. For 3 or more players, each player claims one unique number from 1&ndash;20. For 2 players, each claims 2 or 3 unique numbers; 2 each is the default.</li>
             <li>Use the target selectors beside each player&rsquo;s name to enter claimed numbers. Duplicate numbers cannot be assigned. In a physical game, players claim these numbers with a non-dominant-hand throw and rethrow misses or already-claimed numbers.</li>
             <li>Each claimed number starts with 3 lives; choose 5 for a longer game. In a 2-player game, lives are tracked independently for each claimed number.</li>
             <li>Choose <strong>Standard points</strong> (3 points by default, or 5) or <strong>Doubles-only</strong> qualification. In a 2-player game, all of a player&rsquo;s numbers must qualify before that team can attack.</li>
@@ -372,10 +372,10 @@
 
         <h3>Attacks, Lives &amp; Winning</h3>
         <ul>
-            <li>Select Single, Double, or Treble, then select the number hit. Each turn allows up to 3 darts; use <strong>MISS</strong> for a missed dart and <strong>ENTER</strong> to pass to the next active player. <strong>UNDO</strong> reverses a dart or turn submission.</li>
+            <li>Select Single, Double, or Treble, then select the number hit. Each turn allows up to 3 darts. The single turn button shows <strong>MISS</strong> before any hits are recorded and <strong>ENTER</strong> after a hit; selecting it submits the turn. Leave any unused darts unentered. <strong>UNDO</strong> reverses a dart or turn submission.</li>
             <li>After qualifying, hitting an opponent&rsquo;s live number removes 1 life for a Single, 2 for a Double, or 3 for a Treble. Hitting your own number after becoming an Assassin removes lives from that number in the same way. In Doubles-only mode, each double removes 1 life.</li>
             <li>A number is eliminated when its lives reach zero. In a 2-player game, the first player to eliminate all of the opponent&rsquo;s numbers wins. In games with 3 or more players, play continues until one player has any lives remaining; that player wins.</li>
-            <li>Hitting an unclaimed number or an eliminated number has no effect. Any unused darts can be left unentered before selecting <strong>ENTER</strong>.</li>
+            <li>Hitting an unclaimed number or an eliminated number has no effect. Any unused darts can be left unentered before submitting the turn.</li>
         </ul>
 
         <h2 id="keyboard-shortcuts">9. Keyboard &amp; Input Shortcuts</h2>
