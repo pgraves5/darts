@@ -83,8 +83,8 @@
          ======================================================================== -->
     <header class="bg-slate-800 border-b border-slate-700 px-3 sm:px-4 py-2.5 flex justify-between items-center gap-2 shrink-0">
         <div class="flex items-center space-x-3 min-w-0">
-            <!-- Dynamic title: Shows X01 starting rules, the selected 3-Way Cricket rule, or the active game/round (scaled by 20%) -->
-            <h1 :class="(isCricketGameMode() && isAndroidPhone()) ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl'" class="font-bold truncate" x-text="isX01GameMode() ? '🎯 ' + gameMode + ' - ' + startingMode : (isShanghaiGameMode() ? '🎯 Shanghai - Round ' + (shanghaiRoundIndex + 1) + ' (Target: ' + (shanghaiRoundIndex + 1) + ')' : '🎯 ' + gameMode + (isThreeWayCricketGameMode() ? ' - ' + threeWayCricketRule : ''))"></h1>
+            <!-- Dynamic title: Shows X01 starting rules, the Cricket 3-way rule, or the active game/round (scaled by 20%) -->
+            <h1 :class="(isCricketGameMode() && isAndroidPhone()) ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl'" class="font-bold truncate" x-text="isX01GameMode() ? '🎯 ' + gameMode + ' - ' + startingMode : (isShanghaiGameMode() ? '🎯 Shanghai - Round ' + (shanghaiRoundIndex + 1) + ' (Target: ' + (shanghaiRoundIndex + 1) + ')' : '🎯 ' + (isStandardCricketGameMode() ? 'Cricket - Standard' : (isThreeWayCricketGameMode() ? 'Cricket 3-way' : gameMode)) + (isThreeWayCricketGameMode() && threeWayCricketRule === 'Double-Out' ? ' - Double-Out' : ''))"></h1>
         </div>
         <div class="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
             <!-- New Match Button: Navigates back to setup/menu screen to start a fresh game -->
@@ -110,7 +110,7 @@
         <div x-show="screen === 'menu'" class="mobile-menu absolute inset-0 bg-slate-900 z-20 p-6 flex flex-col justify-center max-w-md mx-auto w-full overflow-y-auto">
             <h2 class="text-[33.6px] font-black mb-6 text-center text-red-500 tracking-wider">DART GAMES</h2>
             
-            <!-- Game Mode Selector: X01, Cricket, 3-Way Cricket, BowTie, Shanghai, Assassin -->
+            <!-- Game Mode Selector: X01, Assassin, BowTie, Cricket - Standard, Cricket 3-way, Shanghai -->
             <label class="text-[19.6px] text-slate-400 mb-1">Game Mode</label>
             <select x-model="gameMode" @change="handleGameModeChange()" class="bg-slate-800 border border-slate-700 rounded p-3 mb-4 text-[25.2px] text-white font-bold focus:border-red-500 outline-none">
                 <option value="601">601</option>
@@ -119,19 +119,19 @@
                 <option value="301">301</option>
                 <option value="201">201</option>
                 <option value="101">101</option>
-                <option value="Cricket">Standard Cricket</option>
-                <option value="3-Way Cricket">3-Way Cricket</option>
-                <option value="BowTie">BowTie</option>
-                <option value="Shanghai">Shanghai</option>
                 <option value="Assassin">Assassin</option>
+                <option value="BowTie">BowTie</option>
+                <option value="Cricket">Cricket - Standard</option>
+                <option value="3-Way Cricket">Cricket 3-way</option>
+                <option value="Shanghai">Shanghai</option>
             </select>
 
-            <!-- Selects the 3-Way Cricket closing threshold; Standard is the default -->
+            <!-- Selects the Cricket 3-way closing threshold; Regular is the default -->
             <template x-if="isThreeWayCricketGameMode()">
                 <div>
-                    <label class="text-[19.6px] text-slate-400 mb-1">3-Way Cricket Rules</label>
+                    <label class="text-[19.6px] text-slate-400 mb-1">Cricket 3-way Rules</label>
                     <select x-model="threeWayCricketRule" class="bg-slate-800 border border-slate-700 rounded p-3 mb-4 text-[25.2px] text-white font-bold w-full focus:border-red-500 outline-none">
-                        <option value="Standard">Standard</option>
+                        <option value="Standard">Regular</option>
                         <option value="Double-Out">Double-Out</option>
                     </select>
                 </div>
@@ -208,7 +208,7 @@
                         >
                         <template x-if="isAssassinGameMode()">
                             <div class="mt-2">
-                                <label class="text-sm text-slate-400 mb-1 block" x-text="getAssassinTargetCount() === 1 ? 'Claimed number' : 'Claimed numbers'"></label>
+                                <label class="text-sm text-slate-400 mb-1 block">Claimed #</label>
                                 <div class="grid gap-1">
                                     <template x-for="targetIndex in getAssassinTargetSlots()" :key="targetIndex">
                                         <select :value="players[index].assassinTargets[targetIndex] ?? ''" @change="setAssassinTarget(index, targetIndex, $event.target.value)" class="bg-slate-800 border border-slate-700 rounded p-2 text-lg text-white font-bold w-full">
@@ -482,7 +482,12 @@
                                         <template x-for="territory in player.assassinTerritories" :key="territory.number">
                                             <div class="rounded bg-slate-800 px-1 py-1 text-base sm:text-lg text-slate-200">
                                                 <div x-text="'#' + territory.number + ' · ' + getAssassinQualificationProgress(territory)"></div>
-                                                <div x-text="'Lives: ' + getAssassinLivesDisplay(territory)"></div>
+                                                <div class="flex items-center justify-center gap-1">
+                                                    <span>Lives:</span>
+                                                    <template x-for="(hasLife, index) in getAssassinLifeHearts(territory)" :key="index">
+                                                        <span :class="hasLife ? 'text-red-500' : 'text-slate-400'" x-text="hasLife ? '♥' : '♡'"></span>
+                                                    </template>
+                                                </div>
                                             </div>
                                         </template>
                                     </div>
@@ -925,7 +930,7 @@
                 screen: 'menu',                    // Current screen: 'menu' (setup) or 'scoring' (live match)
                 isGameOver: false,                 // Track if a leg/game has been won
                 gameMode: '501',                   // Selected game mode ('501', '301', 'Cricket', 'BowTie', 'Shanghai', etc.)
-                threeWayCricketRule: 'Standard',   // 3-Way Cricket closing rule
+                threeWayCricketRule: 'Standard',   // Cricket 3-way closing rule
                 startingMode: 'Straight-in',       // X01 starting rule ('Straight-in' or 'Double-in')
                 playerCount: 2,                    // Number of active players
                 activePlayer: 0,                   // Index of the player whose turn it currently is (their name shows YELLOW in their score box until ENTER passes the turn)
@@ -1398,17 +1403,17 @@
                 /* ------------------------------------------------------------------
                    GAME MODE PREDICATES & PLAYER CONFIGURATION
                    ------------------------------------------------------------------ */
-                /** Check if current mode is Standard Cricket (1-4 players) or 3-Way Cricket */
+                /** Check if current mode is Cricket - Standard (1-4 players) or Cricket 3-way */
                 isCricketGameMode() {
                     return this.isStandardCricketGameMode() || this.isThreeWayCricketGameMode();
                 },
 
-                /** Check if current mode is Standard Cricket */
+                /** Check if current mode is Cricket - Standard */
                 isStandardCricketGameMode() {
                     return this.gameMode === 'Cricket';
                 },
 
-                /** Check if current mode is 3-Way Cricket */
+                /** Check if current mode is Cricket 3-way */
                 isThreeWayCricketGameMode() {
                     return this.gameMode === '3-Way Cricket';
                 },
@@ -1478,7 +1483,7 @@
                     if (this.isBowTieGameMode() || this.isShanghaiGameMode() || this.isAssassinGameMode()) return 12;
                     if (this.isX01GameMode()) return 4;
                     if (this.isThreeWayCricketGameMode()) return 3;
-                    return 4;  // Standard Cricket: up to 4 players
+                    return 4;  // Cricket - Standard: up to 4 players
                 },
 
                 /** Returns the available player counts for the current game */
@@ -1566,7 +1571,7 @@
                     return 'grid-cols-2';
                 },
 
-                /** CSS grid classes for the live scoreboard header; Standard Cricket shows up to four players in one row. */
+                /** CSS grid classes for the live scoreboard header; Cricket - Standard shows up to four players in one row. */
                 getPlayerGridClasses() {
                     const count = this.players.length || this.playerCount || 2;
                     if (this.isStandardCricketGameMode()) {
@@ -1854,10 +1859,10 @@
                     return `Qualify ${territory.qualificationPoints}/${this.assassinQualificationPoints}`;
                 },
 
-                getAssassinLivesDisplay(territory) {
+                getAssassinLifeHearts(territory) {
                     const startingLives = Number(this.assassinStartingLives) || 3;
                     const remainingLives = Math.max(0, Math.min(startingLives, Number(territory.lives) || 0));
-                    return '♥'.repeat(remainingLives) + '♡'.repeat(startingLives - remainingLives);
+                    return Array.from({ length: startingLives }, (_, index) => index < remainingLives);
                 },
 
                 getAssassinDartLabel(dartIndex) {
@@ -3023,7 +3028,7 @@
                  * Records a hit on a Cricket target for the active player.
                  * Enforces:
                  * 1. Closed-for-game check: If all players have closed the number, no points can be scored,
-                 *    except Bulls in 3-Way Cricket, which remain scoreable.
+                 *    except Bulls in Cricket 3-way, which remain scoreable.
                  *    The click does NOT count as a dart and displays an alert in red font above UNDO and ENTER.
                  * 2. Turn darts limit check: A player cannot exceed 3 darts per turn.
                  * 3. Valid hit: Saves undo state, increments marks and turn darts.
@@ -3037,10 +3042,10 @@
 
                     const otherPlayers = this.players.filter((_, idx) => idx !== playerIndex);
                     const marksToClose = this.getCricketMarksToClose();
-                    // In 3-Way Cricket, when a player has closed a non-Bull target, other players can NOT score on it.
+                    // In Cricket 3-way, when a player has closed a non-Bull target, other players can NOT score on it.
                     // Bulls remain scoreable regardless of how many players have closed them.
                     // Therefore, active player can only score points if NO other player has closed it.
-                    // In Standard Cricket, the player scores only while all other players have the target open.
+                    // In Cricket - Standard, the player scores only while all other players have the target open.
                     // Only the first user to close a target can get extra points,
                     // and only while ALL other users do not have that target closed.
                     const isThreeWayBull = this.isThreeWayCricketGameMode() && target === 'B';
@@ -3050,7 +3055,7 @@
                     // A target click cannot score points or add marks if:
                     // a) Every player in the match has enough marks on this target to close it, OR
                     // b) The active player already has enough marks to close it AND cannot score points on it
-                    //    (e.g. in 3-Way Cricket another player has closed it).
+                    //    (e.g. in Cricket 3-way another player has closed it).
                     // For a closed non-Bull target, the click does not count as a dart and shows a warning.
                     const isClosedForGame = !isThreeWayBull && this.players.length > 0 && this.players.every((player) => (player.marks[target] || 0) >= marksToClose);
                     const isClosedForActivePlayer = (p.marks[target] || 0) >= marksToClose && !canScore;
@@ -3085,8 +3090,8 @@
 
                     // 4. Scoring logic (for ALL Cricket games):
                     // In Cricket, a player scores points for any marks earned beyond the closing threshold IF scoring is permitted:
-                    // - Standard Cricket: All opponents must still have the target open.
-                    // - 3-Way Cricket: When a player has closed a non-Bull target, other players can NOT score on it.
+                    // - Cricket - Standard: All opponents must still have the target open.
+                    // - Cricket 3-way: When a player has closed a non-Bull target, other players can NOT score on it.
                     //   Bulls remain scoreable after any player closes them.
                     // Once earned, points are permanently kept and NEVER wiped out when an opponent closes
                     // the target later. Scores are only rolled back when UNDO is clicked.
