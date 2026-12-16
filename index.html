@@ -104,13 +104,13 @@
 
         <!-- ====================================================================
              1. SETUP / MENU SCREEN (screen === 'menu')
-             Allows players to configure Game Mode, X01 starting rules, 3-Way Cricket rules,
-             Player Count, and Player Names before starting the match.
+             Allows players to configure Game Mode, rules, player count, player names,
+             and Assassin targets before starting the match.
              ==================================================================== -->
         <div x-show="screen === 'menu'" class="mobile-menu absolute inset-0 bg-slate-900 z-20 p-6 flex flex-col justify-center max-w-md mx-auto w-full overflow-y-auto">
             <h2 class="text-[33.6px] font-black mb-6 text-center text-red-500 tracking-wider">DART GAMES</h2>
             
-            <!-- Game Mode Selector: X01 (101-601), Standard Cricket, 3-Way Cricket (Standard/Double-Out), BowTie, Shanghai -->
+            <!-- Game Mode Selector: X01, Cricket, 3-Way Cricket, BowTie, Shanghai, Assassin -->
             <label class="text-[19.6px] text-slate-400 mb-1">Game Mode</label>
             <select x-model="gameMode" @change="handleGameModeChange()" class="bg-slate-800 border border-slate-700 rounded p-3 mb-4 text-[25.2px] text-white font-bold focus:border-red-500 outline-none">
                 <option value="601">601</option>
@@ -123,6 +123,7 @@
                 <option value="3-Way Cricket">3-Way Cricket</option>
                 <option value="BowTie">BowTie</option>
                 <option value="Shanghai">Shanghai</option>
+                <option value="Assassin">Assassin</option>
             </select>
 
             <!-- Selects the 3-Way Cricket closing threshold; Standard is the default -->
@@ -148,14 +149,62 @@
             </template>
 
             <!-- Player Count Selector for games supporting variable player counts -->
-            <template x-if="isX01GameMode() || isStandardCricketGameMode() || isBowTieGameMode() || isShanghaiGameMode()">
+            <template x-if="isX01GameMode() || isStandardCricketGameMode() || isBowTieGameMode() || isShanghaiGameMode() || isAssassinGameMode()">
                 <div>
                     <label class="text-[19.6px] text-slate-400 mb-1">Players</label>
-                    <select x-model="playerCount" @change="setupPlayerNames(false)" class="bg-slate-800 border border-slate-700 rounded p-3 mb-4 text-[25.2px] text-white font-bold w-full focus:border-red-500 outline-none">
+                    <select x-model="playerCount" @change="handlePlayerCountChange($event.target.value, $refs.assassinTwoPlayerTargetCountSelect ? $refs.assassinTwoPlayerTargetCountSelect.value : null)" class="bg-slate-800 border border-slate-700 rounded p-3 mb-4 text-[25.2px] text-white font-bold w-full focus:border-red-500 outline-none">
                         <template x-for="n in getPlayerCountOptions()" :key="n">
                             <option :value="n" x-text="n + ' Player' + (n === 1 ? '' : 's')"></option>
                         </template>
                     </select>
+                </div>
+            </template>
+
+            <template x-if="isAssassinGameMode()">
+                <div class="space-y-2 mb-4">
+                    <div>
+                        <label class="text-[16.8px] text-slate-400 mb-1 block">Qualification</label>
+                        <select x-model="assassinQualificationMode" @change="assassinSelectedMultiplier = assassinQualificationMode === 'doubles' ? 2 : 1" class="bg-slate-800 border border-slate-700 rounded p-2 text-lg text-white font-bold w-full">
+                            <option value="points">Standard points</option>
+                            <option value="doubles">Doubles-only</option>
+                        </select>
+                    </div>
+                    <div x-show="assassinQualificationMode === 'points'">
+                        <label class="text-[16.8px] text-slate-400 mb-1 block">Points to qualify</label>
+                        <select x-model.number="assassinQualificationPoints" class="bg-slate-800 border border-slate-700 rounded p-2 text-lg text-white font-bold w-full">
+                            <option :value="3">3 points</option>
+                            <option :value="5">5 points</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[16.8px] text-slate-400 mb-1 block">Starting lives per number</label>
+                        <select x-model.number="assassinStartingLives" class="bg-slate-800 border border-slate-700 rounded p-2 text-lg text-white font-bold w-full">
+                            <option :value="3">3 lives</option>
+                            <option :value="5">5 lives</option>
+                        </select>
+                    </div>
+                    <div x-show="Number(playerCount) === 2">
+                        <label class="text-[16.8px] text-slate-400 mb-1 block">Numbers per player (2-player game)</label>
+                        <select x-ref="assassinTwoPlayerTargetCountSelect" x-model.number="assassinTwoPlayerTargetCount" @change="handleAssassinTargetCountChange($event.target.value)" class="bg-slate-800 border border-slate-700 rounded p-2 text-lg text-white font-bold w-full">
+                            <option :value="2">2 numbers each</option>
+                            <option :value="3">3 numbers each</option>
+                        </select>
+                    </div>
+                    <div x-show="Number(playerCount) === 2 && assassinQualificationMode === 'points'">
+                        <label class="text-[16.8px] text-slate-400 mb-1 block">2-player qualification</label>
+                        <select x-model="assassinTwoPlayerQualification" class="bg-slate-800 border border-slate-700 rounded p-2 text-lg text-white font-bold w-full">
+                            <option value="per-target">Qualify each number independently</option>
+                            <option value="team">Qualify all numbers to unlock the team</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[16.8px] text-slate-400 mb-1 block">First player (closest to bull)</label>
+                        <select x-model.number="assassinFirstPlayer" class="bg-slate-800 border border-slate-700 rounded p-2 text-lg text-white font-bold w-full">
+                            <template x-for="(player, index) in players" :key="index">
+                                <option :value="index" x-text="player.name"></option>
+                            </template>
+                        </select>
+                    </div>
                 </div>
             </template>
 
@@ -172,12 +221,28 @@
                             @input="setPlayerName(index, $event.target.value, $event)"
                             class="bg-slate-800 border border-slate-700 rounded p-3 text-[25.2px] text-white font-bold w-full uppercase focus:border-red-500 outline-none"
                         >
+                        <template x-if="isAssassinGameMode()">
+                            <div class="mt-2">
+                                <label class="text-sm text-slate-400 mb-1 block" x-text="getAssassinTargetCount() === 1 ? 'Claimed number' : 'Claimed numbers'"></label>
+                                <div class="grid gap-1">
+                                    <template x-for="targetIndex in getAssassinTargetSlots()" :key="targetIndex">
+                                        <select :value="players[index].assassinTargets[targetIndex] ?? ''" @change="setAssassinTarget(index, targetIndex, $event.target.value)" class="bg-slate-800 border border-slate-700 rounded p-2 text-lg text-white font-bold w-full">
+                                            <option value="">Select</option>
+                                            <template x-for="number in getAssassinTargetNumbers()" :key="number">
+                                                <option :value="number" :disabled="!isAssassinTargetAvailable(number, index, targetIndex)" x-text="number"></option>
+                                            </template>
+                                        </select>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
                     </div>
                 </template>
             </div>
 
             <!-- Start Match Action: Initializes players and switches view to live scoring -->
-            <button @click="startMatch()" class="w-full bg-red-600 hover:bg-red-500 font-black py-4 rounded-xl text-[28px] shadow-lg tracking-wide transition-colors">START MATCH</button>
+            <p x-show="isAssassinGameMode() && !areAssassinTargetsComplete()" class="mb-2 text-center text-sm text-amber-300">Choose a unique number for every target slot before starting.</p>
+            <button @click="startMatch()" :disabled="isAssassinGameMode() && !areAssassinTargetsComplete()" class="w-full bg-red-600 hover:bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed font-black py-4 rounded-xl text-[28px] shadow-lg tracking-wide transition-colors">START MATCH</button>
         </div>
 
         <!-- ====================================================================
@@ -187,7 +252,7 @@
         <div x-show="screen === 'scoring'" class="flex-1 flex flex-col h-full overflow-hidden">
             
             <!-- SCOREBOARD HEADER (Used for X01 and Cricket games; BowTie and Shanghai use custom layouts; scaled 20%) -->
-            <template x-if="!isBowTieGameMode() && !isShanghaiGameMode()">
+            <template x-if="!isBowTieGameMode() && !isShanghaiGameMode() && !isAssassinGameMode()">
                 <div :class="(isX01GameMode() ? 'grid-cols-' + players.length : 'grid ' + getPlayerGridClasses()) + ' bg-slate-800 border-b border-slate-700 text-center shrink-0 grid'" class="grid grid-cols-2">
                     <template x-for="(player, index) in players" :key="index">
                         <div
@@ -408,6 +473,92 @@
                     </div>
                 </template>
 
+                <!-- ASSASSIN GAME BOARD -->
+                <template x-if="isAssassinGameMode()">
+                    <div class="w-full max-w-5xl bg-slate-800 rounded-xl border border-slate-700 p-3 sm:p-4 mb-2 mx-auto shadow">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xl sm:text-2xl text-slate-300">
+                            <span class="text-3xl sm:text-4xl">Active player: <strong class="text-yellow-400" x-text="players[activePlayer].name"></strong></span>
+                            <span x-text="'Darts: ' + assassinTurnHits.length + ' / 3'"></span>
+                        </div>
+
+                        <div class="mt-3 grid gap-2" :style="'grid-template-columns: repeat(' + Math.min(players.length, 4) + ', minmax(0, 1fr))'">
+                            <template x-for="(player, index) in players" :key="index">
+                                <div
+                                    :class="[
+                                        'min-w-0 rounded-lg border border-slate-700 px-2 py-2 text-center',
+                                        activePlayer === index ? 'bg-red-500/30 border-t-4 border-t-red-500' : 'bg-slate-900/70',
+                                        isAssassinPlayerEliminated(index) ? 'opacity-50' : '',
+                                        flashingPlayerIndexes.includes(index) ? 'ring-4 ring-yellow-400' : ''
+                                    ]"
+                                >
+                                    <div class="truncate text-2xl sm:text-3xl font-bold" :class="activePlayer === index ? 'text-yellow-400' : 'text-white'" x-text="player.name"></div>
+                                    <div class="mt-1 text-lg font-bold text-red-300" x-text="getAssassinPlayerStatus(index)"></div>
+                                    <div class="mt-1 space-y-1">
+                                        <template x-for="territory in player.assassinTerritories" :key="territory.number">
+                                            <div class="rounded bg-slate-800 px-1 py-1 text-base sm:text-lg text-slate-200">
+                                                <div x-text="'#' + territory.number + ' · ' + getAssassinQualificationProgress(territory)"></div>
+                                                <div x-text="'Lives: ' + getAssassinLivesDisplay(territory)"></div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="mt-4">
+                            <div class="mb-2 flex flex-wrap items-center justify-center gap-2">
+                                <span class="text-slate-300">Hit type:</span>
+                                <template x-for="multiplier in [1, 2, 3]" :key="multiplier">
+                                    <button
+                                        @click="assassinSelectedMultiplier = multiplier"
+                                        :disabled="assassinQualificationMode === 'doubles' && multiplier !== 2"
+                                        :class="assassinSelectedMultiplier === multiplier ? 'bg-red-600 text-white ring-2 ring-red-300' : 'bg-slate-700 text-slate-200'"
+                                        class="rounded-lg px-4 py-2 text-xl font-black disabled:opacity-40"
+                                        x-text="['', 'SINGLE', 'DOUBLE', 'TREBLE'][multiplier]"
+                                    ></button>
+                                </template>
+                            </div>
+                            <p class="mb-2 text-center text-sm text-slate-400" x-text="assassinQualificationMode === 'doubles' ? 'Only doubles qualify or remove one life per hit.' : 'Singles remove 1 life, doubles 2, and trebles 3.'"></p>
+                            <div class="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                                <template x-for="number in getAssassinTargetNumbers()" :key="number">
+                                    <button
+                                        @click="recordAssassinHit(number)"
+                                        :disabled="isGameOver || assassinTurnHits.length >= 3"
+                                        class="keypad-btn rounded-lg bg-slate-700 py-2 text-2xl font-black text-white hover:bg-slate-600 disabled:opacity-40"
+                                        x-text="number"
+                                    ></button>
+                                </template>
+                            </div>
+                            <div class="mt-2 grid grid-cols-2 gap-2">
+                                <button
+                                    @click="undo()"
+                                    class="rounded-lg bg-yellow-600 py-2 text-xl font-bold text-yellow-50 hover:bg-yellow-500"
+                                >UNDO</button>
+                                <button
+                                    @click="submitAssassinTurn()"
+                                    :disabled="isGameOver"
+                                    class="rounded-lg bg-green-600 py-2 text-xl font-bold text-white disabled:opacity-40"
+                                    x-text="assassinTurnHits.length > 0 ? 'ENTER' : 'MISS'"
+                                ></button>
+                            </div>
+                            <div class="mt-3 flex justify-center gap-2">
+                                <template x-for="index in [0, 1, 2]" :key="index">
+                                    <div
+                                        :class="assassinTurnHits[index] ? 'bg-red-500 border-red-400' : 'bg-slate-700 border-slate-500'"
+                                        class="flex h-14 min-w-14 items-center justify-center rounded-full border-2 px-2 text-lg font-bold text-white"
+                                        x-text="getAssassinDartLabel(index)"
+                                    ></div>
+                                </template>
+                            </div>
+                            <div
+                                :class="winMessage ? 'text-yellow-400' : 'text-red-400'"
+                                class="mt-2 min-h-8 text-center text-lg font-bold"
+                                x-text="winMessage || assassinMessage || '\u00A0'"
+                            ></div>
+                        </div>
+                    </div>
+                </template>
+
                 <!-- SHANGHAI GAME BOARD
                      Shanghai is played over 10 rounds (targets 1-10). Each turn a player records
                      up to three Single, Double, or Triple hits on the target number. The light-yellow
@@ -526,7 +677,7 @@
 
                 <!-- CURRENT TURN INPUT DISPLAY (X01 games only; scaled 20%)
                      Displays current entered score expression, turn total, and new remaining score preview -->
-                <template x-if="!isCricketGameMode() && !isBowTieGameMode() && !isShanghaiGameMode()">
+                <template x-if="!isCricketGameMode() && !isBowTieGameMode() && !isShanghaiGameMode() && !isAssassinGameMode()">
                     <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-2 sm:p-2.5 w-full max-w-4xl text-center shadow-inner">
                         <div class="text-xl text-slate-400 uppercase mb-0.5">Current Turn Score</div>
                         <!-- Current unsubmitted turn score expression (scaled 20%) -->
@@ -810,6 +961,16 @@
                 // Shanghai state
                 shanghaiRoundIndex: 0,             // Current round index (0-9, representing targets 1-10)
                 shanghaiMessage: '',               // Alert/status message for Shanghai game
+                // Assassin state and match options
+                assassinStartingLives: 3,
+                assassinQualificationMode: 'points',
+                assassinQualificationPoints: 3,
+                assassinTwoPlayerTargetCount: 3,
+                assassinTwoPlayerQualification: 'per-target',
+                assassinFirstPlayer: 0,
+                assassinSelectedMultiplier: 1,
+                assassinTurnHits: [],
+                assassinMessage: '',
                 winMessage: '',                    // Game-win message shown in the message space instead of a pop-up
                 players: [                         // List of player state objects
                     { name: 'P1', score: 501, history: [], cricketScore: 0, marks: {20:0, 19:0, 18:0, 17:0, 16:0, 15:0, 'B':0}, turnDarts: 0, bowTieScore: 0, bowTieRoundScores: [], bowTieRoundTotals: [], shanghaiRoundScores: {}, shanghaiRoundTotals: {} },
@@ -1094,6 +1255,15 @@
                         players: JSON.parse(JSON.stringify(this.players)),
                         lastTurn: this.lastTurn ? { ...this.lastTurn } : null,
                         shanghaiRoundIndex: this.shanghaiRoundIndex,
+                        assassinStartingLives: this.assassinStartingLives,
+                        assassinQualificationMode: this.assassinQualificationMode,
+                        assassinQualificationPoints: this.assassinQualificationPoints,
+                        assassinTwoPlayerTargetCount: this.assassinTwoPlayerTargetCount,
+                        assassinTwoPlayerQualification: this.assassinTwoPlayerQualification,
+                        assassinFirstPlayer: this.assassinFirstPlayer,
+                        assassinSelectedMultiplier: this.assassinSelectedMultiplier,
+                        assassinTurnHits: JSON.parse(JSON.stringify(this.assassinTurnHits || [])),
+                        assassinMessage: this.assassinMessage,
                         isGameOver: this.isGameOver,
                         winMessage: this.winMessage
                     });
@@ -1123,6 +1293,15 @@
                     this.players = JSON.parse(JSON.stringify(snapshot.players));
                     this.lastTurn = snapshot.lastTurn ? { ...snapshot.lastTurn } : null;
                     this.shanghaiRoundIndex = snapshot.shanghaiRoundIndex ?? 0;
+                    this.assassinStartingLives = snapshot.assassinStartingLives ?? 3;
+                    this.assassinQualificationMode = snapshot.assassinQualificationMode || 'points';
+                    this.assassinQualificationPoints = snapshot.assassinQualificationPoints ?? 3;
+                    this.assassinTwoPlayerTargetCount = snapshot.assassinTwoPlayerTargetCount ?? 3;
+                    this.assassinTwoPlayerQualification = snapshot.assassinTwoPlayerQualification || 'per-target';
+                    this.assassinFirstPlayer = snapshot.assassinFirstPlayer ?? 0;
+                    this.assassinSelectedMultiplier = snapshot.assassinSelectedMultiplier ?? 1;
+                    this.assassinTurnHits = JSON.parse(JSON.stringify(snapshot.assassinTurnHits || []));
+                    this.assassinMessage = snapshot.assassinMessage || '';
                     this.isGameOver = snapshot.isGameOver ?? false;
                     this.winMessage = snapshot.winMessage || '';
                 },
@@ -1151,6 +1330,15 @@
                         players: JSON.parse(JSON.stringify(this.players)),
                         lastTurn: this.lastTurn ? { ...this.lastTurn } : null,
                         shanghaiRoundIndex: this.shanghaiRoundIndex ?? 0,
+                        assassinStartingLives: this.assassinStartingLives ?? 3,
+                        assassinQualificationMode: this.assassinQualificationMode || 'points',
+                        assassinQualificationPoints: this.assassinQualificationPoints ?? 3,
+                        assassinTwoPlayerTargetCount: this.assassinTwoPlayerTargetCount ?? 3,
+                        assassinTwoPlayerQualification: this.assassinTwoPlayerQualification || 'per-target',
+                        assassinFirstPlayer: this.assassinFirstPlayer ?? 0,
+                        assassinSelectedMultiplier: this.assassinSelectedMultiplier ?? 1,
+                        assassinTurnHits: JSON.parse(JSON.stringify(this.assassinTurnHits || [])),
+                        assassinMessage: this.assassinMessage || '',
                         isGameOver: this.isGameOver,
                         winMessage: this.winMessage || ''
                     };
@@ -1174,6 +1362,7 @@
                     this.x01BustMessage = '';
                     this.bowTieMessage = '';
                     this.shanghaiMessage = '';
+                    this.assassinMessage = '';
                     this.winMessage = '';
                     this.isGameOver = false;  // Re-enable all buttons after undo
                     this.clearScoreFlash();
@@ -1297,25 +1486,94 @@
                     return this.gameMode === 'Shanghai';
                 },
 
+                /** Check if current mode is Assassin */
+                isAssassinGameMode() {
+                    return this.gameMode === 'Assassin';
+                },
+
+                /** Returns the minimum player count for the selected game */
+                getMinPlayerCount() {
+                    return this.isAssassinGameMode() ? 2 : 1;
+                },
+
                 /** Returns maximum allowed players for the current game mode */
                 getMaxPlayerCount() {
-                    if (this.isBowTieGameMode() || this.isShanghaiGameMode()) return 16;
+                    if (this.isBowTieGameMode() || this.isShanghaiGameMode() || this.isAssassinGameMode()) return 16;
                     if (this.isX01GameMode()) return 4;
                     if (this.isThreeWayCricketGameMode()) return 3;
                     return 4;  // Standard Cricket: up to 4 players
                 },
 
-                /** Returns an array [1, 2, ..., max] for the player count selector */
+                /** Returns the available player counts for the current game */
                 getPlayerCountOptions() {
                     const max = this.getMaxPlayerCount();
-                    return Array.from({ length: max }, (_, index) => index + 1);
+                    const min = this.getMinPlayerCount();
+                    return Array.from({ length: max - min + 1 }, (_, index) => index + min);
+                },
+
+                /** Returns the number of assigned targets each Assassin player receives */
+                getAssassinTargetCount() {
+                    return this.isAssassinGameMode() && Number(this.playerCount) === 2
+                        ? Number(this.assassinTwoPlayerTargetCount) || 3
+                        : 1;
+                },
+
+                /** Returns the visible target slots for the current Assassin setup */
+                getAssassinTargetSlots() {
+                    return Array.from({ length: this.getAssassinTargetCount() }, (_, index) => index);
+                },
+
+                /** Returns the possible Assassin target numbers */
+                getAssassinTargetNumbers() {
+                    return Array.from({ length: 20 }, (_, index) => index + 1);
+                },
+
+                /** Checks that an Assassin target number is not already assigned elsewhere */
+                isAssassinTargetAvailable(number, playerIndex, targetIndex) {
+                    return !this.players.some((player, index) =>
+                        (player.assassinTargets || []).some((target, slot) =>
+                            Number(target) === Number(number) && (index !== playerIndex || slot !== targetIndex)
+                        )
+                    );
+                },
+
+                /** Checks that every Assassin target slot has a unique number assigned */
+                areAssassinTargetsComplete() {
+                    if (!this.isAssassinGameMode()) return true;
+                    const targetCount = this.getAssassinTargetCount();
+                    if (!this.players.every((player) =>
+                        Array.isArray(player.assassinTargets) && player.assassinTargets.length === targetCount
+                    )) return false;
+                    const targets = this.players.flatMap((player) => player.assassinTargets || []);
+                    const numbers = targets.map(Number);
+                    return numbers.every((number) => Number.isInteger(number) && number >= 1 && number <= 20) &&
+                        new Set(numbers).size === numbers.length;
+                },
+
+                /** Assigns a unique target number during Assassin setup */
+                setAssassinTarget(playerIndex, targetIndex, number) {
+                    const player = this.players[playerIndex];
+                    if (!player || !Array.isArray(player.assassinTargets) || targetIndex < 0 || targetIndex >= this.getAssassinTargetCount()) return;
+                    const targetCount = this.getAssassinTargetCount();
+                    if (player.assassinTargets.length > targetCount) player.assassinTargets.length = targetCount;
+                    while (player.assassinTargets.length < targetCount) {
+                        player.assassinTargets.push(null);
+                    }
+                    if (number === '') {
+                        player.assassinTargets[targetIndex] = null;
+                        return;
+                    }
+                    const target = Number(number);
+                    if (!Number.isInteger(target) || target < 1 || target > 20) return;
+                    if (!this.isAssassinTargetAvailable(target, playerIndex, targetIndex)) return;
+                    player.assassinTargets[targetIndex] = target;
                 },
 
                 /** Returns array of player slot descriptor objects for the setup screen */
                 getPlayerSlots() {
                     const count = this.isThreeWayCricketGameMode()
                         ? 3
-                        : Math.min(this.getMaxPlayerCount(), Math.max(1, Number(this.playerCount) || 2));
+                        : Math.min(this.getMaxPlayerCount(), Math.max(this.getMinPlayerCount(), Number(this.playerCount) || 2));
                     return Array.from({ length: count }, (_, index) => ({ 
                         index, 
                         name: this.players[index]?.name || `P${index + 1}` 
@@ -1374,14 +1632,40 @@
                 handleGameModeChange() {
                     const previousPlayerCount = Number(this.playerCount) || 2;
                     const maxPlayerCount = this.getMaxPlayerCount();
+                    const minPlayerCount = this.getMinPlayerCount();
 
                     if (this.isThreeWayCricketGameMode()) {
                         this.playerCount = 3;
+                    } else if (this.isAssassinGameMode() && previousPlayerCount < 3) {
+                        this.playerCount = 3;
                     } else if (previousPlayerCount <= maxPlayerCount) {
-                        this.playerCount = previousPlayerCount;
+                        this.playerCount = Math.max(minPlayerCount, previousPlayerCount);
                     } else {
                         this.playerCount = maxPlayerCount;
                     }
+                    this.setupPlayerNames(false);
+                },
+
+                handlePlayerCountChange(value, selectedTargetCount) {
+                    const nextPlayerCount = Number(value);
+                    if (!this.getPlayerCountOptions().includes(nextPlayerCount)) return;
+                    const targetCount = Number(selectedTargetCount);
+                    if (this.isAssassinGameMode() && (targetCount === 2 || targetCount === 3)) {
+                        this.assassinTwoPlayerTargetCount = targetCount;
+                    }
+                    if (this.isAssassinGameMode() && nextPlayerCount === 2 && this.players.length > 2) {
+                        this.players.forEach((player) => {
+                            player.assassinTargets = [];
+                        });
+                    }
+                    this.playerCount = nextPlayerCount;
+                    this.setupPlayerNames(false);
+                },
+
+                handleAssassinTargetCountChange(value) {
+                    const targetCount = Number(value);
+                    if (targetCount !== 2 && targetCount !== 3) return;
+                    this.assassinTwoPlayerTargetCount = targetCount;
                     this.setupPlayerNames(false);
                 },
 
@@ -1398,8 +1682,10 @@
                     this.cricketHitLimitMessage = '';
                     const count = this.isThreeWayCricketGameMode()
                         ? 3
-                        : Math.min(this.getMaxPlayerCount(), Math.max(1, Number(this.playerCount) || 2));
+                        : Math.min(this.getMaxPlayerCount(), Math.max(this.getMinPlayerCount(), Number(this.playerCount) || 2));
                     const existingPlayers = Array.isArray(this.players) ? this.players : [];
+                    const targetCount = this.getAssassinTargetCount();
+                    const usedAssassinTargets = new Set();
                     this.players = Array.from({ length: count }, (_, index) => {
                         const existing = existingPlayers[index];
                         const defaultName = `P${index + 1}`;
@@ -1407,6 +1693,23 @@
                         const name = (!resetToDefault && existing && existing.name && existing.name.trim())
                             ? existing.name.trim().slice(0, this.getPlayerNameMaxLength()).toUpperCase()
                             : defaultName;
+                        const assassinTargets = [];
+                        const isAssassin = this.isAssassinGameMode();
+                        for (let slot = 0; slot < targetCount; slot++) {
+                            const priorValue = existing && existing.assassinTargets && existing.assassinTargets[slot];
+                            const priorTarget = priorValue === null || priorValue === undefined || priorValue === ''
+                                ? null
+                                : Number(priorValue);
+                            let assignedTarget = Number.isInteger(priorTarget) && priorTarget >= 1 && priorTarget <= 20 && !usedAssassinTargets.has(priorTarget)
+                                ? priorTarget
+                                : null;
+                            if (assignedTarget !== null || isAssassin) {
+                                assassinTargets.push(assignedTarget);
+                            }
+                            if (assignedTarget !== null) {
+                                usedAssassinTargets.add(assignedTarget);
+                            }
+                        }
                         return {
                             name: name,
                             score: this.isX01GameMode() ? Number(this.gameMode) : 0,
@@ -1422,9 +1725,14 @@
                             shanghaiRoundTotals: existing && !resetToDefault && existing.shanghaiRoundTotals ? { ...existing.shanghaiRoundTotals } : {},
                             shanghaiTurnDarts: 0,
                             shanghaiTurnHits: [],
-                            shanghaiEliminated: false
+                            shanghaiEliminated: false,
+                            assassinTargets,
+                            assassinTerritories: existing && !resetToDefault && Array.isArray(existing.assassinTerritories)
+                                ? JSON.parse(JSON.stringify(existing.assassinTerritories))
+                                : []
                         };
                     });
+                    this.assassinFirstPlayer = Math.min(count - 1, Math.max(0, Number(this.assassinFirstPlayer) || 0));
                 },
 
                 /**
@@ -1433,6 +1741,7 @@
                 startMatch() {
                     const startingScore = this.getStartingScore();
                     this.setupPlayerNames(false);
+                    if (!this.areAssassinTargetsComplete()) return;
                     this.players = this.players.map((player, index) => ({
                         ...player,
                         name: (player.name && player.name.trim()) ? player.name.trim().slice(0, this.getPlayerNameMaxLength()).toUpperCase() : `P${index + 1}`,
@@ -1449,9 +1758,20 @@
                         shanghaiRoundTotals: {},
                         shanghaiTurnDarts: 0,
                         shanghaiTurnHits: [],
-                        shanghaiEliminated: false
+                        shanghaiEliminated: false,
+                        assassinTerritories: this.isAssassinGameMode()
+                            ? player.assassinTargets.map((number) => ({
+                                number,
+                                lives: Number(this.assassinStartingLives) || 3,
+                                qualificationPoints: 0,
+                                qualified: false
+                            }))
+                            : [],
+                        assassinEliminated: false
                     }));
-                    this.activePlayer = 0;
+                    this.activePlayer = this.isAssassinGameMode()
+                        ? Math.min(this.players.length - 1, Math.max(0, Number(this.assassinFirstPlayer) || 0))
+                        : 0;
                     this.showRecap = false;
                     this.scoreCorrectionReturnPlayer = null;
                     this.scoreCorrectionValue = '';
@@ -1466,6 +1786,9 @@
                     this.x01BustMessage = '';
                     this.shanghaiRoundIndex = 0;
                     this.shanghaiMessage = '';
+                    this.assassinTurnHits = [];
+                    this.assassinMessage = '';
+                    this.assassinSelectedMultiplier = this.assassinQualificationMode === 'doubles' ? 2 : 1;
                     this.clearScoreFlash();
                     this.screen = 'scoring';
                     this.undoStack = [this.saveUndoStateSnapshot()];
@@ -1488,6 +1811,8 @@
                     this.scoreCorrectionValue = '';
                     this.x01BustMessage = '';
                     this.bowTieMessage = '';
+                    this.assassinMessage = '';
+                    this.assassinTurnHits = [];
                     this.cricketRoundInput = '';
                     this.cricketTurnMarks = {};
                     this.cricketHitLimitMessage = '';
@@ -1511,6 +1836,163 @@
                     this.activePlayer = playerIndex;
                     this.bowTieMessage = '';
                     this.shanghaiMessage = '';
+                },
+
+                /* ------------------------------------------------------------------
+                   ASSASSIN GAME RULES & SCORING ENGINE
+                   ------------------------------------------------------------------ */
+                isAssassinPlayerEliminated(playerIndex) {
+                    const territories = this.players[playerIndex]?.assassinTerritories || [];
+                    return territories.length === 0 || territories.every((territory) => territory.lives <= 0);
+                },
+
+                isAssassinPlayerQualified(playerIndex) {
+                    const territories = this.players[playerIndex]?.assassinTerritories || [];
+                    const qualified = territories.filter((territory) => territory.qualified);
+                    if (territories.length === 0) return false;
+                    if (
+                        Number(this.playerCount) === 2 &&
+                        this.assassinQualificationMode === 'points' &&
+                        this.assassinTwoPlayerQualification === 'team'
+                    ) {
+                        return qualified.length === territories.length;
+                    }
+                    return qualified.length > 0;
+                },
+
+                getAssassinPlayerStatus(playerIndex) {
+                    if (this.isAssassinPlayerEliminated(playerIndex)) return 'OUT';
+
+                    const territories = this.players[playerIndex]?.assassinTerritories || [];
+                    const qualifiedCount = territories.filter((territory) => territory.qualified).length;
+                    if (this.isAssassinPlayerQualified(playerIndex)) {
+                        return Number(this.playerCount) === 2 &&
+                            this.assassinQualificationMode === 'points' &&
+                            this.assassinTwoPlayerQualification === 'per-target'
+                            ? `ASSASSIN · ${qualifiedCount}/${territories.length} QUALIFIED`
+                            : 'ASSASSIN';
+                    }
+                    if (this.assassinQualificationMode === 'doubles') return 'PREPARING';
+                    return Number(this.playerCount) === 2 && this.assassinTwoPlayerQualification === 'team'
+                        ? `QUALIFY · ${qualifiedCount}/${territories.length}`
+                        : 'PREPARING';
+                },
+
+                getAssassinQualificationProgress(territory) {
+                    if (territory.qualified) return 'QUALIFIED';
+                    if (this.assassinQualificationMode === 'doubles') return 'Hit own double to qualify';
+                    return `Qualify ${territory.qualificationPoints}/${this.assassinQualificationPoints}`;
+                },
+
+                getAssassinLivesDisplay(territory) {
+                    const startingLives = Number(this.assassinStartingLives) || 3;
+                    const remainingLives = Math.max(0, Math.min(startingLives, Number(territory.lives) || 0));
+                    return '♥'.repeat(remainingLives) + '♡'.repeat(startingLives - remainingLives);
+                },
+
+                getAssassinDartLabel(dartIndex) {
+                    const hit = this.assassinTurnHits[dartIndex];
+                    if (!hit) return String(dartIndex + 1);
+                    if (hit.miss) return 'MISS';
+                    return `${['', 'S', 'D', 'T'][hit.multiplier]}${hit.number}`;
+                },
+
+                recordAssassinHit(number) {
+                    const targetNumber = Number(number);
+                    if (!this.isAssassinGameMode() || this.isGameOver || this.assassinTurnHits.length >= 3) return;
+                    if (!Number.isInteger(targetNumber) || targetNumber < 1 || targetNumber > 20) return;
+
+                    this.saveUndoState();
+                    const multiplier = Number(this.assassinSelectedMultiplier) || 1;
+                    this.assassinTurnHits.push({ number: targetNumber, multiplier });
+
+                    const ownerIndex = this.players.findIndex((player) =>
+                        (player.assassinTerritories || []).some((territory) => territory.number === targetNumber)
+                    );
+                    if (ownerIndex === -1) {
+                        this.assassinMessage = `Number ${targetNumber} is unclaimed; no effect.`;
+                        return;
+                    }
+
+                    const territory = this.players[ownerIndex].assassinTerritories.find((item) => item.number === targetNumber);
+                    if (territory.lives <= 0) {
+                        this.assassinMessage = `Number ${targetNumber} is out; no effect.`;
+                        return;
+                    }
+                    if (this.assassinQualificationMode === 'doubles' && multiplier !== 2) {
+                        this.assassinMessage = 'Doubles-only rule: only a double has an effect.';
+                        return;
+                    }
+
+                    const twoPlayerPerTarget = Number(this.playerCount) === 2 &&
+                        this.assassinQualificationMode === 'points' &&
+                        this.assassinTwoPlayerQualification === 'per-target';
+                    const activePlayerQualified = this.isAssassinPlayerQualified(this.activePlayer);
+
+                    if (ownerIndex === this.activePlayer && twoPlayerPerTarget && !territory.qualified) {
+                        territory.qualificationPoints = Math.min(
+                            Number(this.assassinQualificationPoints) || 3,
+                            territory.qualificationPoints + multiplier
+                        );
+                        territory.qualified = territory.qualificationPoints >= (Number(this.assassinQualificationPoints) || 3);
+                        this.assassinMessage = territory.qualified
+                            ? `Number ${targetNumber} qualified as an Assassin.`
+                            : `Qualification progress: ${territory.qualificationPoints}/${this.assassinQualificationPoints}.`;
+                    } else if (ownerIndex === this.activePlayer && !activePlayerQualified) {
+                        if (this.assassinQualificationMode === 'doubles') {
+                            territory.qualified = true;
+                            territory.qualificationPoints = 2;
+                            this.assassinMessage = `${this.players[this.activePlayer].name} is now an Assassin.`;
+                        } else if (!territory.qualified) {
+                            territory.qualificationPoints = Math.min(
+                                Number(this.assassinQualificationPoints) || 3,
+                                territory.qualificationPoints + multiplier
+                            );
+                            territory.qualified = territory.qualificationPoints >= (Number(this.assassinQualificationPoints) || 3);
+                            this.assassinMessage = territory.qualified
+                                ? `${this.players[this.activePlayer].name} is now an Assassin.`
+                                : `Qualification progress: ${territory.qualificationPoints}/${this.assassinQualificationPoints}.`;
+                        } else {
+                            this.assassinMessage = 'Qualify all of your numbers before attacking.';
+                        }
+                    } else if (!activePlayerQualified) {
+                        this.assassinMessage = 'Qualify on your own number before attacking.';
+                    } else {
+                        const livesLost = this.assassinQualificationMode === 'doubles' ? 1 : multiplier;
+                        territory.lives = Math.max(0, territory.lives - livesLost);
+                        const targetOwner = this.players[ownerIndex].name;
+                        if (ownerIndex === this.activePlayer) {
+                            this.assassinMessage = `${targetNumber} was your own number: ${livesLost} life${livesLost === 1 ? '' : 's'} lost.`;
+                        } else {
+                            this.assassinMessage = `${targetOwner} lost ${livesLost} life${livesLost === 1 ? '' : 's'} on ${targetNumber}.`;
+                        }
+                    }
+
+                    const remainingPlayers = this.players
+                        .map((player, index) => ({ player, index }))
+                        .filter(({ index }) => !this.isAssassinPlayerEliminated(index));
+                    if (remainingPlayers.length === 0) {
+                        this.winMessage = 'GAME OVER — All players are out.';
+                        this.isGameOver = true;
+                    } else if (remainingPlayers.length === 1) {
+                        this.winMessage = `${remainingPlayers[0].player.name} WINS ASSASSIN!`;
+                        this.isGameOver = true;
+                        this.flashWinner(remainingPlayers[0].index);
+                    }
+                },
+
+                submitAssassinTurn() {
+                    if (!this.isAssassinGameMode() || this.isGameOver) return;
+                    this.saveUndoState();
+                    this.assassinTurnHits = [];
+                    this.assassinMessage = '';
+                    for (let offset = 1; offset <= this.players.length; offset++) {
+                        const nextPlayer = (this.activePlayer + offset) % this.players.length;
+                        if (!this.isAssassinPlayerEliminated(nextPlayer)) {
+                            this.activePlayer = nextPlayer;
+                            return;
+                        }
+                    }
                 },
 
                 /* ------------------------------------------------------------------
