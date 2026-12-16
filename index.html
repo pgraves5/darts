@@ -1475,7 +1475,7 @@
 
                 /** Returns maximum allowed players for the current game mode */
                 getMaxPlayerCount() {
-                    if (this.isBowTieGameMode() || this.isShanghaiGameMode() || this.isAssassinGameMode()) return 16;
+                    if (this.isBowTieGameMode() || this.isShanghaiGameMode() || this.isAssassinGameMode()) return 12;
                     if (this.isX01GameMode()) return 4;
                     if (this.isThreeWayCricketGameMode()) return 3;
                     return 4;  // Standard Cricket: up to 4 players
@@ -1750,7 +1750,7 @@
                             : [],
                         assassinEliminated: false
                     }));
-                    this.activePlayer = 0;
+                    this.activePlayer = 0; // Assassin names are entered in bullseye order, so Player 1 starts.
                     this.showRecap = false;
                     this.scoreCorrectionReturnPlayer = null;
                     this.scoreCorrectionValue = '';
@@ -1830,6 +1830,7 @@
                     const qualified = territories.filter((territory) => territory.qualified);
                     if (territories.length === 0) return false;
                     if (Number(this.playerCount) === 2) {
+                        // The whole two-player team unlocks only after every claimed number qualifies.
                         return qualified.length === territories.length;
                     }
                     return qualified.length > 0;
