@@ -69,10 +69,10 @@
     <div class="wrap">
         <header>
             <h1>Darts Games Scoreboard</h1>
-            <div class="subtitle">Rules &amp; Game Guide &mdash; X01 &bull; Standard &amp; 3-Way Cricket &bull; BowTie &bull; Shanghai</div>
+            <div class="subtitle">Rules &amp; Game Guide &mdash; X01 &bull; Standard &amp; 3-Way Cricket &bull; BowTie &bull; Shanghai &bull; Assassin</div>
         </header>
 
-        <p>A responsive, browser-based darts scoreboard application supporting <strong>X01 Games</strong> (601, 501, 401, 301, 201, 101), <strong>Standard Cricket</strong>, <strong>3-Way Cricket</strong>, <strong>BowTie</strong>, and <strong>Shanghai</strong>. Open <code>index.html</code> directly in any modern desktop, tablet, or mobile browser to play.</p>
+        <p>A responsive, browser-based darts scoreboard application supporting <strong>X01 Games</strong> (601, 501, 401, 301, 201, 101), <strong>Standard Cricket</strong>, <strong>3-Way Cricket</strong>, <strong>BowTie</strong>, <strong>Shanghai</strong>, and <strong>Assassin</strong>. Open <code>index.html</code> directly in any modern desktop, tablet, or mobile browser to play.</p>
 
         <div class="toc">
             <h2>Table of Contents</h2>
@@ -84,6 +84,7 @@
                 <li><a href="#3-way-cricket">3-Way Cricket (3 Players)</a></li>
                 <li><a href="#bowtie">BowTie (1&ndash;16 Players)</a></li>
                 <li><a href="#shanghai">Shanghai (1&ndash;16 Players)</a></li>
+                <li><a href="#assassin">Assassin (2&ndash;16 Players)</a></li>
                 <li><a href="#keyboard-shortcuts">Keyboard &amp; Input Shortcuts</a></li>
             </ol>
         </div>
@@ -92,10 +93,10 @@
 
         <h3>Starting a Match</h3>
         <ol>
-            <li><strong>Game Mode</strong>: Choose from <strong>601, 501, 401, 301, 201, 101, Standard Cricket, 3-Way Cricket, BowTie,</strong> or <strong>Shanghai</strong>.</li>
+            <li><strong>Game Mode</strong>: Choose from <strong>601, 501, 401, 301, 201, 101, Standard Cricket, 3-Way Cricket, BowTie, Shanghai,</strong> or <strong>Assassin</strong>.</li>
             <li><strong>Player Count</strong>:
                 <ul>
-                    <li>X01 and Standard Cricket support 1&ndash;4 players; 3-Way Cricket always uses 3 players; BowTie and Shanghai support 1&ndash;16 players.</li>
+                    <li>X01 and Standard Cricket support 1&ndash;4 players; 3-Way Cricket always uses 3 players; BowTie and Shanghai support 1&ndash;16 players; Assassin supports 2&ndash;16 players.</li>
                     <li>When switching game modes, the current player count is preserved if supported by the destination mode. Otherwise, it is reduced to that mode&rsquo;s maximum.</li>
                 </ul>
             </li>
@@ -141,7 +142,7 @@
         <ul>
             <li>The current player's name is displayed in <strong>YELLOW</strong> on their score card/score box so it is immediately obvious whose turn it is.</li>
             <li>When <strong>ENTER</strong> is hit to submit the turn, the previous player's name returns to white and the next player's name turns yellow automatically.</li>
-            <li>Applies to all game modes: X01, Standard Cricket, 3-Way Cricket, BowTie, and Shanghai.</li>
+            <li>Applies to all game modes: X01, Standard Cricket, 3-Way Cricket, BowTie, Shanghai, and Assassin.</li>
             <li>In BowTie and Shanghai, selecting a player&rsquo;s scorecard starts score correction: the selected total turns red, <strong>ENTER</strong> replaces it with the entered total, and <strong>MISS</strong> sets it to zero. The game returns to the player who was active before correction.</li>
         </ul>
 
@@ -351,10 +352,36 @@
             <li><strong>Recap</strong>: The indigo <strong>Recap</strong> button beside the player/round heading opens a per-target breakdown of each player&rsquo;s points and running total. The first target shows only its bold total; later targets show points in regular text with the bold, indented total below. A total is highlighted red for a zero-point target only when the previous total was above zero.</li>
         </ul>
 
-        <h2 id="keyboard-shortcuts">8. Keyboard &amp; Input Shortcuts</h2>
+        <h2 id="assassin">8. Assassin (2&ndash;16 Players)</h2>
+
+        <h3>Setup</h3>
+        <ul>
+            <li>Assassin supports 2&ndash;16 players. For 3 or more players, each player claims one unique number from 1&ndash;20. For 2 players, each claims 2 or 3 unique numbers; 3 each is the default.</li>
+            <li>Every target selector starts blank. Choose a unique number from 1&ndash;20 for every target slot before starting; duplicate numbers cannot be assigned. In a physical game, players claim these numbers with a non-dominant-hand throw and rethrow misses or already-claimed numbers.</li>
+            <li>Each claimed number starts with 3 lives; choose 5 for a longer game. In a 2-player game, lives are tracked independently for each claimed number.</li>
+            <li>Choose <strong>Standard points</strong> (3 points by default, or 5) or <strong>Doubles-only</strong> qualification. In a 2-player standard game, choose whether each number qualifies independently (default) or all of a player&rsquo;s numbers must qualify before the team can attack.</li>
+            <li>Throw at the bullseye to determine turn order, then select the closest player in <strong>First player</strong>.</li>
+        </ul>
+
+        <h3>Qualifying as an Assassin</h3>
+        <ul>
+            <li><strong>Standard points</strong>: Hit your own number to gain qualification points: Single = 1, Double = 2, Treble = 3. Reach the selected 3- or 5-point threshold to qualify.</li>
+            <li><strong>Doubles-only</strong>: A double on your own number qualifies you immediately. Only doubles have an effect in this variant, and each successful double attack removes one life.</li>
+            <li>In a 2-player game with independent qualification, each number qualifies separately. Hits on an unqualified own number continue building that number&rsquo;s qualification; once qualified, an own-number hit causes self-damage.</li>
+        </ul>
+
+        <h3>Attacks, Lives &amp; Winning</h3>
+        <ul>
+            <li>Select Single, Double, or Treble, then select the number hit. Each turn allows up to 3 darts. The single turn button says <strong>MISS</strong> before a hit is recorded and <strong>ENTER</strong> afterward; use it to end the turn, leaving any unused darts unentered. <strong>UNDO</strong> reverses a dart or turn submission.</li>
+            <li>After qualifying, hitting an opponent&rsquo;s live number removes 1 life for a Single, 2 for a Double, or 3 for a Treble. Hitting your own number after becoming an Assassin removes lives from that number in the same way. In Doubles-only mode, each double removes 1 life.</li>
+            <li>A number is eliminated when its lives reach zero. In a 2-player game, the first player to eliminate all of the opponent&rsquo;s numbers wins. In games with 3 or more players, play continues until one player has any lives remaining; that player wins.</li>
+            <li>Hitting an unclaimed number or an eliminated number has no effect. Any unused darts can be left unentered before selecting <strong>ENTER</strong>.</li>
+        </ul>
+
+        <h2 id="keyboard-shortcuts">9. Keyboard &amp; Input Shortcuts</h2>
 
         <ul>
-            <li><strong>Enter Key</strong>: Submits the current turn in X01, Cricket, BowTie, or Shanghai.</li>
+            <li><strong>Enter Key</strong>: Submits the current turn in X01, Cricket, BowTie, Shanghai, or Assassin.</li>
             <li><strong>Backspace</strong>: Deletes the last character in the active input field.</li>
             <li><strong>Numbers (0&ndash;9)</strong>: Enters values into the score expression or input box.</li>
             <li><strong>`<code>+</code>` / `<code>*</code>` / `x`</strong>: Enters addition or multiplication into score calculations.</li>
