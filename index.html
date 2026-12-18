@@ -66,6 +66,18 @@
             padding-left: 0.25rem !important;
             padding-right: 0.25rem !important;
         }
+        .phone-x01-keypad button.keypad-btn {
+            font-size: clamp(1.125rem, 4.5vw, 1.5rem) !important;
+            padding-top: 0.375rem !important;
+            padding-bottom: 0.375rem !important;
+        }
+        .phone-x01-keypad-grid {
+            gap: 0.35rem !important;
+            margin-bottom: 0.35rem !important;
+        }
+        .phone-x01-presets {
+            gap: 0.25rem !important;
+        }
         .phone-assassin-status,
         .phone-assassin-territory {
             font-size: clamp(0.5rem, 2.5vw, 0.75rem) !important;
@@ -92,7 +104,7 @@
         }
         .phone-cricket-header span,
         .phone-cricket-target-header {
-            font-size: clamp(0.65rem, 3.8vw, 1rem) !important;
+            font-size: clamp(0.65rem, 3.2vw, 0.9rem) !important;
         }
         .phone-cricket-target-header {
             padding-left: 0 !important;
@@ -110,11 +122,11 @@
         .phone-cricket-hit-controls > button,
         .phone-cricket-hit-controls > div {
             width: 100% !important;
-            height: 2.25rem !important;
+            height: 2.75rem !important;
             padding: 0 !important;
         }
         .phone-cricket-hit-controls > button {
-            font-size: clamp(0.75rem, 4vw, 1rem) !important;
+            font-size: clamp(0.9rem, 4.5vw, 1.1rem) !important;
         }
 
         /* Compact sizing overrides for mobile / small screen viewports */
@@ -336,7 +348,7 @@
                 <template x-if="isCricketGameMode()">
                     <div :class="isPhone() ? 'text-sm' : 'text-lg'" class="w-full max-w-4xl bg-slate-800 rounded-xl overflow-hidden border border-slate-700 mb-0 shadow">
                         <!-- Column Headers: Player Names & Target Label (scaled 20%) -->
-                        <div :class="isPhone() ? 'phone-cricket-header' : 'text-5xl'" class="grid text-center font-bold uppercase tracking-wide bg-slate-700 p-3" :style="'grid-template-columns: repeat(' + players.length + ', minmax(0, 1fr)) ' + (isPhone() ? '5.75rem' : 'auto')">
+                        <div :class="isPhone() ? 'phone-cricket-header' : 'text-5xl'" class="grid text-center font-bold uppercase tracking-wide bg-slate-700 p-3" :style="'grid-template-columns: repeat(' + players.length + ', minmax(0, 1fr)) ' + (isPhone() ? '7.5rem' : 'auto')">
                             <template x-for="(player, index) in players" :key="index">
                                 <div class="px-1 flex items-center justify-center"><span :class="players.length === 4 && isIpad() ? 'text-4xl' : ''" x-text="player.name"></span></div>
                             </template>
@@ -345,7 +357,7 @@
 
                         <!-- Target Rows: Mark indicators and interactive hit buttons (scaled 20%) -->
                         <template x-for="target in [20, 19, 18, 17, 16, 15, 'B']">
-                            <div class="grid px-2.5 py-0.5 text-center border-t border-slate-700 items-center font-mono font-bold gap-1" :style="'grid-template-columns: repeat(' + players.length + ', minmax(0, 1fr)) ' + (isPhone() ? '5.75rem' : 'auto')">
+                            <div class="grid px-2.5 py-0.5 text-center border-t border-slate-700 items-center font-mono font-bold gap-1" :style="'grid-template-columns: repeat(' + players.length + ', minmax(0, 1fr)) ' + (isPhone() ? '7.5rem' : 'auto')">
                                 <!-- Player Marks Column: Displays -, /, X, or ⨷ (closed; Double-Out may show two closed symbols) -->
                                 <template x-for="(player, index) in players" :key="index">
                                     <div class="min-h-[58px] flex items-center justify-center leading-none" :class="(isPhone() ? 'phone-cricket-mark' : 'text-7xl') + ' ' + (player.marks[target] > 0 ? (index === activePlayer && cricketTurnMarks[target] ? 'text-yellow-400' : 'text-white') : 'text-slate-400')">
@@ -752,10 +764,10 @@
                      Provides touch-friendly numeric entry (1-9, 0, +, *), Delete, a dynamic MISS/ENTER submit button,
                      BUST and UNDO below 0 and ×, a dedicated status/error line, and quick-score presets. -->
                 <template x-if="isX01GameMode() && !isShanghaiGameMode()">
-                    <div class="compact-keypad w-full max-w-4xl mt-1 bg-slate-800/60 border-t border-slate-700 px-1.5 py-1.5 rounded-lg shrink-0">
+                    <div :class="isPhone() ? 'phone-x01-keypad' : ''" class="compact-keypad w-full max-w-4xl mt-1 bg-slate-800/60 border-t border-slate-700 px-1.5 py-1.5 rounded-lg shrink-0">
                         <div class="w-full mx-auto">
                             <!-- Keypad Grid (4 columns; scaled 20%) -->
-                            <div class="grid grid-cols-4 gap-2 mb-2">
+                            <div :class="isPhone() ? 'phone-x01-keypad-grid' : ''" class="grid grid-cols-4 gap-2 mb-2">
                                 <button @click="pressKey('1')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">1</button>
                                 <button @click="pressKey('2')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">2</button>
                                 <button @click="pressKey('3')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">3</button>
@@ -788,7 +800,7 @@
                                 ></div>
 
                                 <!-- Quick Common Score Preset Buttons (26, 41, 45, 60, 81, 100; scaled 20%) -->
-                                <div class="col-span-4 grid grid-cols-6 gap-1.5">
+                                <div :class="isPhone() ? 'phone-x01-presets' : ''" class="col-span-4 grid grid-cols-6 gap-1.5">
                                     <button @click="setScore(26)" class="keypad-btn bg-amber-500/20 hover:bg-amber-500/30 text-2xl font-bold py-2 rounded-lg text-amber-200 border border-amber-400/20">26</button>
                                     <button @click="setScore(41)" class="keypad-btn bg-amber-500/20 hover:bg-amber-500/30 text-2xl font-bold py-2 rounded-lg text-amber-200 border border-amber-400/20">41</button>
                                     <button @click="setScore(45)" class="keypad-btn bg-amber-500/20 hover:bg-amber-500/30 text-2xl font-bold py-2 rounded-lg text-amber-200 border border-amber-400/20">45</button>
