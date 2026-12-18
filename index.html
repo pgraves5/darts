@@ -77,6 +77,45 @@
             font-size: clamp(0.65rem, 3.2vw, 0.95rem) !important;
             white-space: nowrap;
         }
+        .phone-shanghai-round-info {
+            flex-wrap: nowrap !important;
+            gap: 0.35rem !important;
+            font-size: clamp(0.65rem, 3.2vw, 0.95rem) !important;
+            white-space: nowrap;
+        }
+        .phone-shanghai-round-ten {
+            font-size: clamp(2rem, 11vw, 3rem) !important;
+        }
+        .phone-cricket-header {
+            padding: 0.5rem 0.625rem !important;
+            column-gap: 0.25rem;
+        }
+        .phone-cricket-header span,
+        .phone-cricket-target-header {
+            font-size: clamp(0.65rem, 3.8vw, 1rem) !important;
+        }
+        .phone-cricket-target-header {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+        .phone-cricket-mark {
+            font-size: clamp(1.1rem, 5vw, 1.75rem) !important;
+        }
+        .phone-cricket-hit-controls {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 0.25rem !important;
+            width: 100% !important;
+            padding: 0.25rem !important;
+        }
+        .phone-cricket-hit-controls > button,
+        .phone-cricket-hit-controls > div {
+            width: 100% !important;
+            height: 2.25rem !important;
+            padding: 0 !important;
+        }
+        .phone-cricket-hit-controls > button {
+            font-size: clamp(0.75rem, 4vw, 1rem) !important;
+        }
 
         /* Compact sizing overrides for mobile / small screen viewports */
         @media (max-width: 640px) {
@@ -295,26 +334,26 @@
                      Displays marks for targets: 20, 19, 18, 17, 16, 15, and Bullseye (B).
                      Includes Triple (T), Single (number), and Double (D) hit buttons, disabled for targets closed to the active player. -->
                 <template x-if="isCricketGameMode()">
-                    <div :class="isAndroidPhone() ? 'text-sm' : 'text-lg'" class="w-full max-w-4xl bg-slate-800 rounded-xl overflow-hidden border border-slate-700 mb-0 shadow">
+                    <div :class="isPhone() ? 'text-sm' : 'text-lg'" class="w-full max-w-4xl bg-slate-800 rounded-xl overflow-hidden border border-slate-700 mb-0 shadow">
                         <!-- Column Headers: Player Names & Target Label (scaled 20%) -->
-                        <div :class="isAndroidPhone() ? 'text-3xl' : 'text-5xl'" class="grid text-center font-bold uppercase tracking-wide bg-slate-700 p-3" :style="'grid-template-columns: repeat(' + players.length + ', minmax(0, 1fr)) auto'">
+                        <div :class="isPhone() ? 'phone-cricket-header' : 'text-5xl'" class="grid text-center font-bold uppercase tracking-wide bg-slate-700 p-3" :style="'grid-template-columns: repeat(' + players.length + ', minmax(0, 1fr)) ' + (isPhone() ? '5.75rem' : 'auto')">
                             <template x-for="(player, index) in players" :key="index">
                                 <div class="px-1 flex items-center justify-center"><span :class="players.length === 4 && isIpad() ? 'text-4xl' : ''" x-text="player.name"></span></div>
                             </template>
-                            <div :class="isAndroidPhone() ? 'text-4xl' : 'text-6xl'" class="text-center leading-none flex items-center justify-center px-2">Target</div>
+                            <div :class="isPhone() ? 'phone-cricket-target-header' : 'text-6xl'" class="text-center leading-none flex items-center justify-center px-2">Target</div>
                         </div>
 
                         <!-- Target Rows: Mark indicators and interactive hit buttons (scaled 20%) -->
                         <template x-for="target in [20, 19, 18, 17, 16, 15, 'B']">
-                            <div class="grid px-2.5 py-0.5 text-center border-t border-slate-700 items-center font-mono font-bold gap-1" :style="'grid-template-columns: repeat(' + players.length + ', minmax(0, 1fr)) auto'">
+                            <div class="grid px-2.5 py-0.5 text-center border-t border-slate-700 items-center font-mono font-bold gap-1" :style="'grid-template-columns: repeat(' + players.length + ', minmax(0, 1fr)) ' + (isPhone() ? '5.75rem' : 'auto')">
                                 <!-- Player Marks Column: Displays -, /, X, or ⨷ (closed; Double-Out may show two closed symbols) -->
                                 <template x-for="(player, index) in players" :key="index">
-                                    <div class="min-h-[58px] flex items-center justify-center leading-none" :class="(isAndroidPhone() ? 'text-5xl' : 'text-7xl') + ' ' + (player.marks[target] > 0 ? (index === activePlayer && cricketTurnMarks[target] ? 'text-yellow-400' : 'text-white') : 'text-slate-400')">
+                                    <div class="min-h-[58px] flex items-center justify-center leading-none" :class="(isPhone() ? 'phone-cricket-mark' : 'text-7xl') + ' ' + (player.marks[target] > 0 ? (index === activePlayer && cricketTurnMarks[target] ? 'text-yellow-400' : 'text-white') : 'text-slate-400')">
                                         <span x-text="renderMarks(player.marks[target])"></span>
                                     </div>
                                 </template>
                                 <!-- Hit Controls Column: T (Triple), Target (Single), D (Double; scaled 20%) -->
-                                <div class="grid grid-cols-[58px_67px_58px] items-center justify-items-center justify-center gap-3 sm:gap-4 text-slate-200 bg-slate-900 py-1 px-1.5 rounded w-full ml-auto text-center">
+                                <div :class="isPhone() ? 'phone-cricket-hit-controls' : ''" class="grid grid-cols-[58px_67px_58px] items-center justify-items-center justify-center gap-3 sm:gap-4 text-slate-200 bg-slate-900 py-1 px-1.5 rounded w-full ml-auto text-center">
                                     <!-- Triple button (not available for Bullseye) -->
                                     <template x-if="target !== 'B'">
                                         <button @click="hitCricket(activePlayer, target, 3)" :disabled="isGameOver || isCricketTargetDisabled(target)" :class="(isAndroidPhone() ? 'text-4xl' : 'text-[60px]') + (isCricketTargetDisabled(target) ? ' bg-slate-600 hover:bg-slate-600' : ' bg-red-600 hover:bg-red-500')" class="w-[58px] h-[58px] rounded leading-none text-white flex items-center justify-center disabled:opacity-40">T</button>
@@ -583,7 +622,7 @@
                     <div class="w-full max-w-4xl bg-slate-800 rounded-xl border border-slate-700 p-2.5 sm:p-3.5 text-base mb-2 mx-auto shadow">
                         <!-- Active player indicator and current round -->
                         <div class="mt-1 text-4xl leading-tight text-slate-300 flex items-center justify-between gap-3.5 flex-wrap">
-                            <div class="flex items-center gap-3.5 flex-wrap">
+                            <div :class="isPhone() ? 'phone-shanghai-round-info' : ''" class="flex items-center gap-3.5 flex-wrap">
                                 <span>Player: <span class="text-red-500 font-black" x-text="players[activePlayer].name"></span></span>
                                 <span>Round <span class="text-yellow-400 font-black" x-text="shanghaiRoundIndex + 1"></span> / 10 — Target: <span class="text-yellow-400 font-black" x-text="shanghaiRoundIndex + 1"></span></span>
                             </div>
@@ -633,7 +672,7 @@
                                     class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-black border border-yellow-200"
                                 >
                                     <div class="text-xl text-black">Single</div>
-                                    <div class="font-black text-7xl text-black" x-text="shanghaiRoundIndex + 1"></div>
+                                    <div :class="isPhone() && shanghaiRoundIndex === 9 ? 'phone-shanghai-round-ten' : ''" class="font-black text-7xl text-black" x-text="shanghaiRoundIndex + 1"></div>
                                 </button>
                                 <!-- Double button -->
                                 <button
@@ -642,7 +681,7 @@
                                     class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-black border border-yellow-200"
                                 >
                                     <div class="text-xl text-black">Double</div>
-                                    <div class="font-black text-7xl text-black" x-text="'D' + (shanghaiRoundIndex + 1)"></div>
+                                    <div :class="isPhone() && shanghaiRoundIndex === 9 ? 'phone-shanghai-round-ten' : ''" class="font-black text-7xl text-black" x-text="'D' + (shanghaiRoundIndex + 1)"></div>
                                 </button>
                                 <!-- Triple button -->
                                 <button
@@ -651,7 +690,7 @@
                                     class="keypad-btn font-bold py-3 rounded-xl text-5xl transition-colors disabled:opacity-40 bg-yellow-200 hover:bg-yellow-300 text-black border border-yellow-200"
                                 >
                                     <div class="text-xl text-black">Triple</div>
-                                    <div class="font-black text-7xl text-black" x-text="'T' + (shanghaiRoundIndex + 1)"></div>
+                                    <div :class="isPhone() && shanghaiRoundIndex === 9 ? 'phone-shanghai-round-ten' : ''" class="font-black text-7xl text-black" x-text="'T' + (shanghaiRoundIndex + 1)"></div>
                                 </button>
                             </div>
 
@@ -692,18 +731,18 @@
                      Displays current entered score expression, turn total, and new remaining score preview -->
                 <template x-if="!isCricketGameMode() && !isBowTieGameMode() && !isShanghaiGameMode() && !isAssassinGameMode()">
                     <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-2 sm:p-2.5 w-full max-w-4xl text-center shadow-inner">
-                        <div class="text-xl text-slate-400 uppercase mb-0.5">Current Turn Score</div>
+                        <div :class="isPhone() ? 'phone-scoreboard-score' : ''" class="text-xl text-slate-400 uppercase mb-0.5">Current Turn Score</div>
                         <!-- Current unsubmitted turn score expression (scaled 20%) -->
-                        <div class="text-4xl font-mono font-black text-red-500 tracking-widest leading-none my-1" x-text="currentTurnScore || '0'"></div>
+                        <div :class="isPhone() ? 'phone-scoreboard-score' : ''" class="text-4xl font-mono font-black text-red-500 tracking-widest leading-none my-1" x-text="currentTurnScore || '0'"></div>
                         <!-- Turn Total and New Score Preview Boxes (scaled 20%) -->
                         <div class="mt-1.5 grid grid-cols-2 gap-1.5 text-left">
                             <div class="bg-slate-900/60 rounded-lg p-2.5">
-                                <div class="text-xl uppercase tracking-wider text-slate-400">Turn Total</div>
-                                <div class="text-4xl font-mono font-bold text-red-400" x-text="turnTotalPreview()"></div>
+                                <div :class="isPhone() ? 'phone-scoreboard-score' : ''" class="text-xl uppercase tracking-wider text-slate-400">Turn Total</div>
+                                <div :class="isPhone() ? 'phone-scoreboard-score' : ''" class="text-4xl font-mono font-bold text-red-400" x-text="turnTotalPreview()"></div>
                             </div>
                             <div class="bg-slate-900/60 rounded-lg p-2.5">
-                                <div class="text-xl uppercase tracking-wider text-slate-400">New Score</div>
-                                <div class="text-4xl font-mono font-bold text-green-400" x-text="newScorePreview()"></div>
+                                <div :class="isPhone() ? 'phone-scoreboard-score' : ''" class="text-xl uppercase tracking-wider text-slate-400">New Score</div>
+                                <div :class="isPhone() ? 'phone-scoreboard-score' : ''" class="text-4xl font-mono font-bold text-green-400" x-text="newScorePreview()"></div>
                             </div>
                         </div>
                     </div>
