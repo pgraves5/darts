@@ -61,6 +61,22 @@
         .phone-scoreboard-score {
             font-size: clamp(1.1rem, 6vw, 1.8rem) !important;
         }
+        .phone-x01-action {
+            font-size: clamp(0.7rem, 3.8vw, 1rem) !important;
+            padding-left: 0.25rem !important;
+            padding-right: 0.25rem !important;
+        }
+        .phone-assassin-status,
+        .phone-assassin-territory {
+            font-size: clamp(0.5rem, 2.5vw, 0.75rem) !important;
+            line-height: 1.15 !important;
+        }
+        .phone-bowtie-round-info {
+            flex-wrap: nowrap !important;
+            gap: 0.35rem !important;
+            font-size: clamp(0.65rem, 3.2vw, 0.95rem) !important;
+            white-space: nowrap;
+        }
 
         /* Compact sizing overrides for mobile / small screen viewports */
         @media (max-width: 640px) {
@@ -353,7 +369,7 @@
                     <div class="w-full max-w-4xl bg-slate-800 rounded-xl border border-slate-700 p-2.5 sm:p-3.5 text-base mb-2 mx-auto shadow">
                         <!-- Active Player and Current Target Round indicator (scaled 20%) -->
                         <div class="mt-1 text-2xl leading-tight text-slate-300 flex items-center justify-between gap-3.5 flex-wrap">
-                            <div class="flex items-center gap-3.5 flex-wrap">
+                            <div :class="isPhone() ? 'phone-bowtie-round-info' : ''" class="flex items-center gap-3.5 flex-wrap">
                                 <span>Active player: <span class="text-red-500 font-black" x-text="players[activePlayer].name"></span></span>
                                 <span>Target Round: <span class="text-red-500 font-black" x-text="getCurrentBowTieRound().label"></span></span>
                             </div>
@@ -484,13 +500,13 @@
                                     ]"
                                 >
                                     <div class="truncate text-2xl sm:text-3xl font-bold" :class="activePlayer === index ? 'text-yellow-400' : 'text-white'" x-text="player.name"></div>
-                                    <div class="mt-1 text-lg font-bold text-red-300" x-text="getAssassinPlayerStatus(index)"></div>
+                                    <div :class="isPhone() ? 'phone-assassin-status' : ''" class="mt-1 text-lg font-bold text-red-300" x-text="getAssassinPlayerStatus(index)"></div>
                                     <div class="mt-1 space-y-1">
                                         <template x-for="territory in player.assassinTerritories" :key="territory.number">
-                                            <div class="rounded bg-slate-800 px-1 py-1 text-base sm:text-lg text-slate-200">
+                                            <div :class="isPhone() ? 'phone-assassin-territory' : ''" class="rounded bg-slate-800 px-1 py-1 text-base sm:text-lg text-slate-200">
                                                 <div x-text="'#' + territory.number + ' · ' + getAssassinQualificationProgress(territory)"></div>
                                                 <div class="flex items-center justify-center gap-1">
-                                                    <span>Lives:</span>
+                                                    <span x-show="!isPhone()">Lives:</span>
                                                     <template x-for="(hasLife, index) in getAssassinLifeHearts(territory)" :key="index">
                                                         <span :class="hasLife ? 'text-red-500' : 'text-slate-400'" x-text="hasLife ? '♥' : '♡'"></span>
                                                     </template>
@@ -504,7 +520,7 @@
 
                         <div class="mt-4">
                             <div class="mb-2 flex flex-wrap items-center justify-center gap-2">
-                                <span class="text-slate-300">Hit type:</span>
+                                <span x-show="!isPhone()" class="text-slate-300">Hit type:</span>
                                 <template x-for="multiplier in [1, 2, 3]" :key="multiplier">
                                     <button
                                         @click="assassinSelectedMultiplier = multiplier"
@@ -709,7 +725,7 @@
                                 <button @click="pressKey('4')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">4</button>
                                 <button @click="pressKey('5')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">5</button>
                                 <button @click="pressKey('6')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">6</button>
-                                <button @click="submitX01()" :disabled="isGameOver || winMessage !== ''" class="keypad-btn bg-green-600 hover:bg-green-500 font-bold py-2.5 rounded-lg text-3xl shadow transition-colors disabled:opacity-40" x-text="currentTurnScore ? 'ENTER' : 'MISS'"></button>
+                                <button @click="submitX01()" :disabled="isGameOver || winMessage !== ''" :class="isPhone() ? 'phone-x01-action' : ''" class="keypad-btn bg-green-600 hover:bg-green-500 font-bold py-2.5 rounded-lg text-3xl shadow transition-colors disabled:opacity-40" x-text="currentTurnScore ? 'ENTER' : 'MISS'"></button>
 
                                 <button @click="pressKey('7')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">7</button>
                                 <button @click="pressKey('8')" :disabled="isGameOver" class="keypad-btn bg-slate-700 hover:bg-slate-600 text-6xl font-bold py-2.5 rounded-lg disabled:opacity-40">8</button>
@@ -722,8 +738,8 @@
                                 <div class="keypad-btn"></div>
 
                                 <div class="keypad-btn"></div>
-                                <button @click="bustTurn()" :disabled="isGameOver" class="keypad-btn bg-red-700/80 hover:bg-red-600 text-3xl font-bold py-2.5 rounded-lg text-red-50 disabled:opacity-40">BUST</button>
-                                <button @click="undo()" class="keypad-btn bg-yellow-600 hover:bg-yellow-500 text-3xl font-bold py-2.5 rounded-lg text-yellow-50">UNDO</button>
+                                <button @click="bustTurn()" :disabled="isGameOver" :class="isPhone() ? 'phone-x01-action' : ''" class="keypad-btn bg-red-700/80 hover:bg-red-600 text-3xl font-bold py-2.5 rounded-lg text-red-50 disabled:opacity-40">BUST</button>
+                                <button @click="undo()" :class="isPhone() ? 'phone-x01-action' : ''" class="keypad-btn bg-yellow-600 hover:bg-yellow-500 text-3xl font-bold py-2.5 rounded-lg text-yellow-50">UNDO</button>
                                 <div class="keypad-btn"></div>
 
                                 <!-- X01 Message Line - displays messages in row after ENTER, persists until another button is clicked -->
