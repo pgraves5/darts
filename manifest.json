@@ -1,0 +1,9 @@
+{
+  "name": "Dart Games - Scoreboard",
+  "short_name": "Dart Games",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "any"
+}
